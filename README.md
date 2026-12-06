@@ -218,16 +218,19 @@ The Lab 05 grader is aligned with the current question in
   been removed.
 - The solution report must be the exact, valid `Lab5_Solution.pdf`.
 
-## DevOps Lab 05 and Lab 06 grading
+## DevOps Lab 05, Lab 06, and Lab 08 grading
 
-The DevOps graders use [DevOps_F26 Lab05](https://github.com/WaqasSaleem97/DevOps_F26/blob/main/Labs/Lab05/README.md)
-and [Lab06](https://github.com/WaqasSaleem97/DevOps_F26/blob/main/Labs/Lab06/README.md),
-not the CC Linux labs above. Select repository `DevOps` and submission directory
-`Labs/Lab05` or `Labs/Lab06` in the existing workflow.
+The DevOps graders use [DevOps_F26 Lab05](https://github.com/WaqasSaleem97/DevOps_F26/blob/main/Labs/Lab05/README.md),
+[Lab06](https://github.com/WaqasSaleem97/DevOps_F26/blob/main/Labs/Lab06/README.md),
+and [Lab08](https://github.com/WaqasSaleem97/DevOps_F26/blob/main/Labs/Lab08/README.md).
+Select repository `DevOps` and submission directory `Labs/Lab05`, `Labs/Lab06`,
+or `Labs/Lab08` in the existing workflow.
 
 - Lab 05: 37 required screenshots plus `Lab5_Solution.pdf` (38 equal checks).
 - Lab 06: 28 required screenshots plus `Lab6_Solution.pdf` (29 equal checks).
-- Both retain screenshot-name/folder normalization and shared adaptive OCR,
+- Lab 08: 33 guided screenshots plus `Lab8_Solution.pdf` (34 equal checks).
+  Optional ECR and exam practice evidence does not affect the base score.
+- All three retain screenshot-name/folder normalization and shared adaptive OCR,
   validate identity and task results, and provide structured criteria for the
   existing manual image-audit workflow. Visible credentials do not affect scores;
   detected credentials are still redacted from retained OCR audit text.

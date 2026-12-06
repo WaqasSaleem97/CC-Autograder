@@ -115,7 +115,7 @@ class GradingTests(unittest.TestCase):
     def prepare(self, lab):
         self.lab = lab
         self.rubric = grader.load_rubric(HERE / f"Lab{lab}/criteria.json")
-        self.samples = json.loads((HERE / f"fixtures/lab{lab}-ocr.json").read_text())
+        self.samples = json.loads((HERE / f"Lab{lab}/lab{lab}-ocr.json").read_text())
         self.submission = self.root / f"Lab0{lab}"
         self.images = self.submission / "screenshots"
         self.images.mkdir(parents=True, exist_ok=True)
@@ -132,8 +132,8 @@ class GradingTests(unittest.TestCase):
         with mock.patch.object(grader, "run_ocr", side_effect=ocr), mock.patch.object(grader, "peer_screenshots", return_value=peers or {name: [] for name in self.samples}):
             return grader.grade(self.submission, Decimal("10"), "student-name", self.rubric)
 
-    def test_both_complete_labs_receive_full_credit_and_review_metadata(self):
-        for lab in (5, 6):
+    def test_complete_labs_receive_full_credit_and_review_metadata(self):
+        for lab in (5, 6, 8):
             self.prepare(lab)
             result = self.run_grade()
             self.assertEqual(result["score"], 10)
@@ -141,6 +141,18 @@ class GradingTests(unittest.TestCase):
             self.assertEqual(result["review_count"], 0)
             self.assertAlmostEqual(result["review_base_points"] + sum(item["automatic_points"] for item in result["review_items"]), 10)
             self.assertTrue(all(item["expected_evidence"] for item in result["review_items"]))
+
+    def test_lab8_bonus_is_optional_and_cannot_replace_guided_evidence(self):
+        self.prepare(8)
+        (self.images / "bonus_ecr_image.png").write_bytes(b"optional evidence")
+        result = self.run_grade()
+        self.assertEqual(result["score"], 10)
+        self.assertIn("Passed 34/34", result["feedback"])
+        self.assertNotIn("bonus_ecr_image", result["feedback"])
+        (self.images / "task2_webpage.png").unlink()
+        result = self.run_grade()
+        self.assertEqual(result["score"], 9.71)
+        self.assertIn("task2_webpage.png: missing (0)", result["feedback"])
 
     def test_missing_screenshot_loses_exactly_one_equal_weight_check(self):
         (self.images / "maven_package.png").unlink()
@@ -286,11 +298,11 @@ class GradingTests(unittest.TestCase):
     def test_shell_entry_points_work_with_missing_evidence(self):
         missing = self.root / "empty-submission"
         missing.mkdir()
-        for lab in (5, 6):
+        for lab, expected_screenshots in ((5, 37), (6, 28), (8, 33)):
             result = subprocess.run(["bash", str(HERE / f"Lab{lab}/test.sh"), str(missing), "10", "Student-Name"], capture_output=True, text=True, check=True)
             decoded = json.loads(result.stdout.strip().splitlines()[-1])
             self.assertEqual(decoded["score"], 0)
-            self.assertEqual(len(decoded["review_items"]), 37 if lab == 5 else 28)
+            self.assertEqual(len(decoded["review_items"]), expected_screenshots)
 
     def test_shell_entry_point_rejects_invalid_total_marks(self):
         for value in ("0", "-1", "NaN", "Infinity", "abc"):
@@ -373,6 +385,24 @@ class OcrIntegrationTests(unittest.TestCase):
                         self.assertNotIn(secret, audit_text)
                     else:
                         self.assertEqual(audit_text, text)
+
+
+    @unittest.skipUnless(shutil.which("tesseract"), "Tesseract is needed for the OCR integration smoke test")
+    def test_real_ocr_reads_lab8_docker_logs_evidence(self):
+        filename = "task1_container_logs.png"
+        rubric = grader.load_rubric(HERE / "Lab8/criteria.json")
+        check = next(c for c in rubric["screenshots"] if c["filename"] == filename)
+        sample = json.loads((HERE / "Lab8/lab8-ocr.json").read_text())[filename]
+        with tempfile.TemporaryDirectory(prefix="devops-lab8-real-ocr-") as temporary:
+            source = Path(temporary) / filename
+            font_path = Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")
+            font = ImageFont.truetype(str(font_path), 28) if font_path.exists() else ImageFont.load_default()
+            image = Image.new("RGB", (1200, 210), "white")
+            ImageDraw.Draw(image).multiline_text((25, 25), sample, fill="black", font=font, spacing=18)
+            image.save(source)
+            with mock.patch.dict("os.environ", {"OCR_AUDIT_DIR": ""}):
+                text = grader.run_ocr(source, source.with_suffix(".txt"))
+            self.assertEqual(grader.evidence_problems(check, text, "student-name"), [])
 
 
 if __name__ == "__main__":

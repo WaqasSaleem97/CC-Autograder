@@ -1,10 +1,8 @@
-# DevOps Lab 05 and Lab 06 evidence graders
+# DevOps Lab 05, Lab 06, and Lab 08 evidence graders
 
-These are **DevOps** assessments, not the unrelated Linux CC Lab 5/Lab 6 tests.
-The existing workflow already routes `DevOps` + `Labs/Lab05` to
-`tests/DevOps/Lab5/test.sh`, and `DevOps` + `Labs/Lab06` to
-`tests/DevOps/Lab6/test.sh`. No workflow, student-repository or portal migration
-is required.
+Select `DevOps` as the student repository to use these graders. The existing
+workflow routes `Labs/Lab05`, `Labs/Lab06`, and `Labs/Lab08` to `Lab5/test.sh`,
+`Lab6/test.sh`, and `Lab8/test.sh` under `tests/DevOps/`.
 
 ## Source and coverage
 
@@ -12,6 +10,7 @@ is required.
 | --- | --- | ---: | --- | ---: |
 | `Lab5/test.sh` | [DevOps_F26 Lab05](https://github.com/WaqasSaleem97/DevOps_F26/blob/main/Labs/Lab05/README.md) | 37 | `Lab5_Solution.pdf` | 38 |
 | `Lab6/test.sh` | [DevOps_F26 Lab06](https://github.com/WaqasSaleem97/DevOps_F26/blob/main/Labs/Lab06/README.md) | 28 | `Lab6_Solution.pdf` | 29 |
+| `Lab8/test.sh` | [DevOps_F26 Lab08](https://github.com/WaqasSaleem97/DevOps_F26/blob/main/Labs/Lab08/README.md) | 33 | `Lab8_Solution.pdf` | 34 |
 
 Each rubric pins the exact source commit used to author it. Every screenshot
 has equal weight. The mandatory, parseable, non-encrypted solution PDF is one
@@ -28,6 +27,11 @@ report check validates the exact filename and PDF structure only.
   metadata; repository calls as `nexus` and `admin`; component list and details;
   default/mystore blob stores; Docker hosted connector 8007; snapshot cleanup
   policy, scheduled/manual tasks, empty repository, compaction and storage views.
+- Lab 08: Dockerfiles and tagged builds; running and serving the Ubuntu
+  images; CMD and ENTRYPOINT behavior; bridge creation, ping, HTTP, inspection,
+  and cleanup; MongoDB and Mongo Express; the Node.js profile app on the host
+  and in Docker. The six ECR bonus screenshots and exam practice are outside
+  the base score. Check the submitted source files and any bonus separately.
 - Lab 05 exam-practice answers and screenshots not listed by the lab are not
   graded. No extra JDK/credentials/setup/role/user screenshots are invented.
 - Lab 06 can reuse the existing Maven project. Inspecting the new blob directory
@@ -38,8 +42,8 @@ report check validates the exact filename and PDF structure only.
 ## Run
 
 Use the existing **Grade approved students** workflow with repository `DevOps`
-and submission path `Labs/Lab05` or `Labs/Lab06`. Supply the intended course ID,
-assessment name, total marks and student selection. Keep **Manual review**
+and submission path `Labs/Lab05`, `Labs/Lab06`, or `Labs/Lab08`. Supply the intended
+course ID, assessment name, total marks and student selection. Keep **Manual review**
 enabled and leave portal publication/email disabled for the first audited run.
 
 For a read-only local check:
@@ -47,6 +51,7 @@ For a read-only local check:
 ```bash
 bash tests/DevOps/Lab5/test.sh /path/to/DevOps/Labs/Lab05 10 Student-Name
 bash tests/DevOps/Lab6/test.sh /path/to/DevOps/Labs/Lab06 10 Student-Name
+bash tests/DevOps/Lab8/test.sh /path/to/DevOps/Labs/Lab08 10 Student-Name
 ```
 
 The optional username falls back to `STUDENT_GITHUB_USERNAME` and then the
@@ -101,7 +106,10 @@ python3 tests/DevOps/evidence_grader_test.py
 npm run check
 ```
 
-The suites check all 65 exact published screenshot names and valid OCR examples,
+Each lab keeps its synthetic OCR fixture beside its rubric and entry point:
+`Lab5/lab5-ocr.json`, `Lab6/lab6-ocr.json`, and `Lab8/lab8-ocr.json`.
+
+The suites check 98 exact published screenshot names and valid OCR examples,
 negative task/account/port/version/schedule cases, identity, credential handling,
 equal-weight scoring, the shell entry points, file normalization, PDF validation,
 reference/cross-student copies, isolation and a real Tesseract smoke test. Synthetic
