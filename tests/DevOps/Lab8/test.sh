@@ -41,6 +41,10 @@ def image_tag(image, version=None):
 
 def readings(text):
     """Common OCR punctuation/spacing, restricted to fallback checks."""
+    # Tesseract sometimes reads the closing quote as ™ before the final ].
+    # Correct that exact punctuation sequence before NFKC expands it to TM.
+    text = re.sub(r"(\bHello[ \t]+from[ \t]+ENTRYPOINT)™(?=[ \t]*\])",
+                  r'\1"', text, flags=FLAGS)
     text = unicodedata.normalize("NFKC", text).translate(str.maketrans({
         "–": "-", "—": "-", "−": "-", "“": '"', "”": '"', "‘": "'", "’": "'",
     }))
@@ -162,6 +166,72 @@ def run_evidence(text, image, version, name, *, network=None, port=None, env=())
     return commands, ids
 
 
+def dockerfile_evidence(name, text):
+    instruction = r"^[ \t]*(?:\d+[ \t|:]+)?"
+    space = r"[ \t\n]{0,12}"
+    if name == "task1_dockerfile.png":
+        # Same trusted URL and destination, with OCR spaces only around its
+        # punctuation (including a misread underscore in community_logos).
+        dot = r"[ \t]*\.[ \t]*"
+        slash = r"[ \t]*/[ \t]*"
+        logo = (rf"https{COLON}/{slash}(?:www{dot})?python{dot}org{slash}"
+                rf"static{slash}community(?:[ \t]*_[ \t]*|[ \t]+)logos{slash}python{DASH}logo{dot}png")
+        if search(instruction + rf"ADD[ \t]+{logo}[ \t\n]{{1,12}}/app/?[ \t]*$", text):
+            return {"ADD the Python logo URL"}
+    if name == "task2_web_files.png":
+        # Maintain the port and bind address from the lab, even when OCR
+        # wraps an exec-form array or reads a zero in the address as @ or O.
+        zero = r"[0o@©]"
+        bind = r"[ \t]*\.[ \t]*".join([zero] * 4)
+        args = (r"python3", r"-m", r"http[ \t]*\.[ \t]*server", r"3000", r"--bind", bind)
+        joined = (space + "," + space).join(rf"""["']?{arg}["']?""" for arg in args)
+        if search(instruction + rf"CMD[ \t]*\[{space}{joined}{space}\][ \t]*$", text):
+            return {"Exec-form HTTP server on port 3000"}
+    if name in ("task3_cmd_dockerfile.png", "task3_entrypoint_dockerfile.png"):
+        keyword = "CMD" if name == "task3_cmd_dockerfile.png" else "ENTRYPOINT"
+        greeting = rf"""["']Hello[ \t]+from[ \t]+{keyword}["']"""
+        if search(instruction + rf"""{keyword}[ \t]*\[{space}["']?echo["']?{space},{space}{greeting}{space}\][ \t]*$""", text):
+            return {keyword + " echoes the required greeting"}
+    return set()
+
+
+def network_evidence(text, network):
+    lines = text.splitlines()
+    name = DASH.join(map(re.escape, network.split("-")))
+    list_cmd = re.compile(CLI + r"network[ \t]+(?:ls|list|[1i]s)[ \t]*$", FLAGS)
+    create_cmd = re.compile(CLI + rf"network[ \t]+create[ \t]+{name}[ \t]*$", FLAGS)
+    gap = r"(?:[ \t]+|[ \t]*\n[ \t]*)"
+    entry = re.compile(rf"^([0-9a-foli@¢€]{{12,64}}){gap}{name}{gap}bridge(?:{gap}local)?$", FLAGS)
+    listings = {}
+    creations = {}
+    for index, line in enumerate(lines):
+        if list_cmd.match(line):
+            output = "\n".join(command_output(lines, index + 1, 38))
+            listings[index] = {row[1].lower().translate(HEX_FIX)[:12] for row in entry.finditer(output)}
+        if create_cmd.match(line):
+            output = list(command_output(lines, index + 1, 10))
+            if not any(ERROR.search(part) or search(r"already exists|permission denied|failed to create", part) for part in output):
+                creations[index] = (result_ids(output), output)
+    created = False
+    for index, (ids, output) in creations.items():
+        if ids:
+            created = True
+            break
+        # When the return ID is partly read, its prefix must also identify
+        # the named bridge in a later network listing. A listing on its own
+        # is not evidence that this command created a new network.
+        row_ids = {rid for after, listing in listings.items() if index < after <= index + 18 for rid in listing}
+        for part in output:
+            candidate = HEX_LINE.fullmatch(part)
+            if candidate and "".join(candidate[1].split()).lower().translate(HEX_FIX)[:12] in row_ids:
+                created = True
+                break
+    listed = any(listings.values())
+    before_and_after = any(before < index < after and after - before <= 45
+                           for index in creations for before in listings for after, ids in listings.items() if ids)
+    return bool(listings), created, listed, before_and_after
+
+
 def web_container_row(text):
     rows = text.splitlines()
     row_id = r"[0-9a-foli@¢€]{12}"
@@ -181,7 +251,7 @@ def web_container_row(text):
                 cells.append(more)
             row = " ".join(cells)
             status = search(r"\b(?:Up[ \t]+(?:\d|Less\b|About\b)|Exited[ \t]*\(|Created\b|Restarting\b|Dead\b|Paused\b)", row)
-            if status and status[0].lower().startswith("up ") and search(
+            if status and status[0].split()[0].lower() == "up" and search(
                       rf"\b3000[ \t]*-+[ \t]*>"
                       rf"[ \t]*3000[ \t]*/[ \t]*tcp\b[^\n]*?my{DASH}ubuntu{DASH}web\b(?![-\w])", row[status.end():]):
                 return True
@@ -217,6 +287,25 @@ def mongo_url(text, host):
 
 def recover(check, text):
     name = check["filename"]
+    if name in ("task1_dockerfile.png", "task2_web_files.png",
+                "task3_cmd_dockerfile.png", "task3_entrypoint_dockerfile.png"):
+        return dockerfile_evidence(name, text)
+    if name == "task4_network_setup.png":
+        _, created, listed, ordered = network_evidence(text, "app-net")
+        _, nginx_ids = run_evidence(text, "nginx", "alpine", "nginx", network="app-net")
+        return {label for ok, label in (
+            (created, "Network creation returns an ID"),
+            (listed, "app-net bridge in the listing"),
+            (ordered, "Network list before and after app-net creation"),
+            (nginx_ids, "Starting the named NGINX Alpine container returns an ID"),
+        ) if ok}
+    if name == "task5_images_network.png":
+        list_cmd, created, listed, _ = network_evidence(text, "mongo-network")
+        return {label for ok, label in (
+            (list_cmd, "List Docker networks"),
+            (created, "mongo-network is created and returns an ID"),
+            (listed, "mongo-network in the network list"),
+        ) if ok}
     if name in BUILDS:
         command, output = build_evidence(text, BUILDS[name])
         return {r["label"] for r in check["required"]
