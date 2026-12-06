@@ -1,0 +1,682 @@
+{
+  "lab": 8,
+  "source_url": "https://github.com/WaqasSaleem97/DevOps_F26/blob/aa91c8757d0c679211473a4f85881bef234a8ed2/Labs/Lab08/README.md",
+  "source_commit": "aa91c8757d0c679211473a4f85881bef234a8ed2",
+  "screenshot_count": 33,
+  "solution_pdf": "Lab8_Solution.pdf",
+  "scoring": "Each guided screenshot and the required PDF is one equal-weight check. Optional ECR and exam practice are excluded from the base score.",
+  "instructor_reference_git_blobs": [
+    "30ea1b9395b6cd461832d80b7b995753acffe838",
+    "435a7a64f9c646e14d0e7fcdec062fb94031e3a5",
+    "0ba0c3fa41017cc7c688b447757892bbd0f90daa",
+    "3b534d5e2cd071b66ded99b18c989cefcb07cea9",
+    "5d7c52aaf7f17ac3470a52fffc69514f39a68108"
+  ],
+  "screenshots": [
+    {
+      "filename": "task1_dockerfile.png",
+      "task": 1,
+      "label": "Task 1: Ubuntu Dockerfile and text output",
+      "required": [
+        {
+          "label": "Ubuntu base image",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?FROM[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?ubuntu(?:[ \\t]*:[ \\t]*latest)?[ \\t]*\\r?$"
+        },
+        {
+          "label": "Maintainer label",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?LABEL[ \\t]+maintainer[ \\t]*=[ \\t]*[\"']?[^\\s\"']+@[^\\s\"']+[\"']?[ \\t]*\\r?$"
+        },
+        {
+          "label": "COPY myfile to /app",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?COPY[ \\t]+[\"']?myfile[\"']?[ \\t]+[\"']?/[ \\t]*app/?[\"']?[ \\t]*\\r?$"
+        },
+        {
+          "label": "Append my text to /app/myfile",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?RUN[ \\t]+echo[ \\t]+[\"']my[ \\t]+text[\"'][ \\t]*>[ \\t]*>[ \\t]*/[ \\t]*app[ \\t]*/[ \\t]*myfile[ \\t]*\\r?$"
+        },
+        {
+          "label": "ADD the Python logo URL",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?ADD[ \\t]+https://(?:www\\.)?python\\.org/static/community_logos/python-logo\\.png[ \\t]+/[ \\t]*app/?[ \\t]*\\r?$"
+        },
+        {
+          "label": "/app working directory",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?WORKDIR[ \\t]+/[ \\t]*app/?[ \\t]*\\r?$"
+        },
+        {
+          "label": "Exec-form cat of myfile",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?CMD[ \\t]*\\[[ \\t]*[\"']?cat[\"']?[ \\t]*,[ \\t]*[\"']?myfile[\"']?[ \\t]*\\][ \\t]*\\r?$"
+        }
+      ]
+    },
+    {
+      "filename": "task1_image_build.png",
+      "task": 1,
+      "label": "Task 1: Build my-ubuntu:1.0",
+      "required": [
+        {
+          "label": "Docker build uses the required image tag and context",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+(?:build|buildx[ \\t]+build)[ \\t]+(?:-t[ \\t]+|--tag(?:[ \\t]+|=))(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*ubuntu[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*0[ \\t]+\\.[ \\t]*\\r?$"
+        },
+        {
+          "label": "Build output tags the image",
+          "pattern": "^[^\\r\\n]*?(?:Successfully[ \\t]+tagged|naming[ \\t]+to|unpacking[ \\t]+to)[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*ubuntu[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*0(?=[ \\t\\r\\n]|$)"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Build failure",
+          "pattern": "(?:^|\\s)(?:ERROR:[ \\t]*(?:failed|unable)|failed[ \\t]+to[ \\t]+(?:solve|build))"
+        }
+      ]
+    },
+    {
+      "filename": "task1_image_run.png",
+      "task": 1,
+      "label": "Task 1: List and run the text image",
+      "required": [
+        {
+          "label": "List the Docker images",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+(?:images|image[ \\t]+ls)[ \\t]*\\r?$"
+        },
+        {
+          "label": "my-ubuntu tagged 1.0 in the image listing",
+          "pattern": "(?:^[ \\t]*(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*ubuntu[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*0(?:[ \\t]+[^\\r\\n]*)?[ \\t]*\\r?$|^[ \\t]*(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*ubuntu[ \\t]+1[ \\t]*\\.[ \\t]*0(?:[ \\t]+[^\\r\\n]*)?[ \\t]*\\r?$)"
+        },
+        {
+          "label": "Run the named demo container",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+run[ \\t]+--name(?:[ \\t]+|=)my[ \\t]*[-–—][ \\t]*ubuntu[ \\t]*[-–—][ \\t]*demo[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*ubuntu[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*0[ \\t]*\\r?$"
+        },
+        {
+          "label": "Hello from myfile output",
+          "pattern": "^[ \\t]*Hello[ \\t]+from[ \\t]+myfile[ \\t]*\\r?$"
+        },
+        {
+          "label": "my text output",
+          "pattern": "^[ \\t]*my[ \\t]+text[ \\t]*\\r?$"
+        }
+      ]
+    },
+    {
+      "filename": "task1_container_logs.png",
+      "task": 1,
+      "label": "Task 1: Read the demo container logs",
+      "required": [
+        {
+          "label": "Get logs for my-ubuntu-demo",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+logs[ \\t]+my[ \\t]*[-–—][ \\t]*ubuntu[ \\t]*[-–—][ \\t]*demo[ \\t]*\\r?$"
+        },
+        {
+          "label": "Hello from myfile output",
+          "pattern": "^[ \\t]*Hello[ \\t]+from[ \\t]+myfile[ \\t]*\\r?$"
+        },
+        {
+          "label": "my text output",
+          "pattern": "^[ \\t]*my[ \\t]+text[ \\t]*\\r?$"
+        }
+      ]
+    },
+    {
+      "filename": "task2_web_files.png",
+      "task": 2,
+      "label": "Task 2: Dockerfile for the Python web page",
+      "required": [
+        {
+          "label": "Ubuntu base image",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?FROM[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?ubuntu(?:[ \\t]*:[ \\t]*latest)?[ \\t]*\\r?$"
+        },
+        {
+          "label": "Maintainer label",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?LABEL[ \\t]+maintainer[ \\t]*=[ \\t]*[\"']?[^\\s\"']+@[^\\s\"']+[\"']?[ \\t]*\\r?$"
+        },
+        {
+          "label": "Install python3 with apt in the image",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?RUN[ \\t]+apt(?:-get)?[ \\t]+update[ \\t]*&[ \\t]*&[ \\t]*apt(?:-get)?[ \\t]+install[ \\t]+(?:-y[ \\t]+python3|python3[ \\t]+-y)[ \\t]*\\r?$"
+        },
+        {
+          "label": "PAGE_TITLE is DevOps",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?ENV[ \\t]+PAGE_TITLE(?:[ \\t]*=[ \\t]*|[ \\t]+)[\"']?DevOps[\"']?[ \\t]*\\r?$"
+        },
+        {
+          "label": "/app working directory",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?WORKDIR[ \\t]+/[ \\t]*app/?[ \\t]*\\r?$"
+        },
+        {
+          "label": "RUN echo writes the HTML title and heading to index.html",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?RUN[ \\t]+echo[ \\t]+[\"']?<title[ \\t]*>[ \\t]*\\$(?:PAGE_TITLE|\\{PAGE_TITLE\\})[ \\t]*</title[ \\t]*>[ \\t]*<h1[ \\t]*>[ \\t]*I[ \\t]+am[ \\t]+a[ \\t]+DevOps[ \\t]+engineer[ \\t]*</h1[ \\t]*>[\"']?[ \\t]*>[ \\t]*index[ \\t]*\\.[ \\t]*html[ \\t]*\\r?$"
+        },
+        {
+          "label": "EXPOSE 3000",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?EXPOSE[ \\t]+3000[ \\t]*\\r?$"
+        },
+        {
+          "label": "Exec-form HTTP server on port 3000",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?CMD[ \\t]*\\[[ \\t]*[\"']?python3[\"']?[ \\t]*,[ \\t]*[\"']?-m[\"']?[ \\t]*,[ \\t]*[\"']?http[ \\t]*\\.[ \\t]*server[\"']?[ \\t]*,[ \\t]*[\"']?3000[\"']?[ \\t]*,[ \\t]*[\"']?--bind[\"']?[ \\t]*,[ \\t]*[\"']?0[ \\t]*\\.[ \\t]*0[ \\t]*\\.[ \\t]*0[ \\t]*\\.[ \\t]*0[\"']?[ \\t]*\\][ \\t]*\\r?$"
+        }
+      ]
+    },
+    {
+      "filename": "task2_image_build.png",
+      "task": 2,
+      "label": "Task 2: Build my-ubuntu:1.1",
+      "required": [
+        {
+          "label": "Docker build uses the required image tag and context",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+(?:build|buildx[ \\t]+build)[ \\t]+(?:-t[ \\t]+|--tag(?:[ \\t]+|=))(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*ubuntu[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*1[ \\t]+\\.[ \\t]*\\r?$"
+        },
+        {
+          "label": "Build output tags the image",
+          "pattern": "^[^\\r\\n]*?(?:Successfully[ \\t]+tagged|naming[ \\t]+to|unpacking[ \\t]+to)[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*ubuntu[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*1(?=[ \\t\\r\\n]|$)"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Build failure",
+          "pattern": "(?:^|\\s)(?:ERROR:[ \\t]*(?:failed|unable)|failed[ \\t]+to[ \\t]+(?:solve|build))"
+        }
+      ]
+    },
+    {
+      "filename": "task2_container_running.png",
+      "task": 2,
+      "label": "Task 2: Start and list the web container",
+      "required": [
+        {
+          "label": "Run the named web container with host port 3000",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+run[ \\t]+(?:-d|--detach)[ \\t]+(?=[^\\r\\n]*--name(?:[ \\t]+|=)my[ \\t]*[-–—][ \\t]*ubuntu[ \\t]*[-–—][ \\t]*web[ \\t])(?=[^\\r\\n]*(?:-p[ \\t]+|--publish(?:[ \\t]+|=))3000[ \\t]*:[ \\t]*3000[ \\t])[^\\r\\n]+[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*ubuntu[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*1[ \\t]*\\r?$"
+        },
+        {
+          "label": "List running containers",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+(?:ps|container[ \\t]+ls)[ \\t]*\\r?$"
+        },
+        {
+          "label": "Web container Up with port 3000 mapped",
+          "pattern": "^[ \\t]*(?![^\\r\\n]*[$#%])[^\\r\\n]*\\bUp\\b[^\\r\\n]*3000[ \\t]*(?:-+[ \\t]*>|→)[ \\t]*3000[^\\r\\n]*my[ \\t]*[-–—][ \\t]*ubuntu[ \\t]*[-–—][ \\t]*web[ \\t]*\\r?$"
+        }
+      ]
+    },
+    {
+      "filename": "task2_webpage.png",
+      "task": 2,
+      "label": "Task 2: Browser shows the HTML page",
+      "required": [
+        {
+          "label": "Browser address on port 3000",
+          "pattern": "(?<![\\w./-])(?:https?[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*)?(?:(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}|\\[[0-9a-f:]+\\]|[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)*)(?<!0\\.0\\.0\\.0)[ \\t]*:[ \\t]*3000(?![0-9])"
+        },
+        {
+          "label": "DevOps browser tab title",
+          "pattern": "^[ \\t]*DevOps(?:[ \\t]*[ |×x][ \\t]*)?[ \\t]*\\r?$"
+        },
+        {
+          "label": "Page heading",
+          "pattern": "\\bI\\s+am\\s+a\\s+DevOps\\s+engineer\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task3_cmd_dockerfile.png",
+      "task": 3,
+      "label": "Task 3: Dockerfile using exec-form CMD",
+      "required": [
+        {
+          "label": "Ubuntu base image",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?FROM[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?ubuntu(?:[ \\t]*:[ \\t]*latest)?[ \\t]*\\r?$"
+        },
+        {
+          "label": "CMD echoes the required greeting",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?CMD[ \\t]*\\[[ \\t]*[\"']?echo[\"']?[ \\t]*,[ \\t]*[\"']Hello[ \\t]+from[ \\t]+CMD[\"'][ \\t]*\\][ \\t]*\\r?$"
+        }
+      ]
+    },
+    {
+      "filename": "task3_cmd_build.png",
+      "task": 3,
+      "label": "Task 3: Build my-image:cmd",
+      "required": [
+        {
+          "label": "Docker build uses the required image tag and context",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+(?:build|buildx[ \\t]+build)[ \\t]+(?:-t[ \\t]+|--tag(?:[ \\t]+|=))(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*image[ \\t]*:[ \\t]*cmd[ \\t]+\\.[ \\t]*\\r?$"
+        },
+        {
+          "label": "Build output tags the image",
+          "pattern": "^[^\\r\\n]*?(?:Successfully[ \\t]+tagged|naming[ \\t]+to|unpacking[ \\t]+to)[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*image[ \\t]*:[ \\t]*cmd(?=[ \\t\\r\\n]|$)"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Build failure",
+          "pattern": "(?:^|\\s)(?:ERROR:[ \\t]*(?:failed|unable)|failed[ \\t]+to[ \\t]+(?:solve|build))"
+        }
+      ]
+    },
+    {
+      "filename": "task3_cmd_run.png",
+      "task": 3,
+      "label": "Task 3: Default CMD and ls override",
+      "required": [
+        {
+          "label": "Default run prints the greeting",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+run[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*image[ \\t]*:[ \\t]*cmd[ \\t]*\\r?$\\n(?:(?![^\\r\\n]{0,140}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|node)\\b)[^\\r\\n]*\\r?\\n){0,3}^[ \\t]*Hello[ \\t]+from[ \\t]+CMD[ \\t]*\\r?$"
+        },
+        {
+          "label": "Explicit ls -l replaces CMD and lists files",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+run[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*image[ \\t]*:[ \\t]*cmd[ \\t]+ls[ \\t]+[ \\t]*[-–—][ \\t]*l[ \\t]*\\r?$\\n(?:(?![^\\r\\n]{0,140}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|node)\\b)[^\\r\\n]*\\r?\\n){0,3}^[ \\t]*(?:total[ \\t]+\\d+|[dl-][rwxstST-]{9}[ \\t]+[0-9]+[^\\r\\n]*)[ \\t]*\\r?$"
+        }
+      ]
+    },
+    {
+      "filename": "task3_entrypoint_dockerfile.png",
+      "task": 3,
+      "label": "Task 3: Dockerfile using exec-form ENTRYPOINT",
+      "required": [
+        {
+          "label": "Ubuntu base image",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?FROM[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?ubuntu(?:[ \\t]*:[ \\t]*latest)?[ \\t]*\\r?$"
+        },
+        {
+          "label": "ENTRYPOINT echoes the required greeting",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?ENTRYPOINT[ \\t]*\\[[ \\t]*[\"']?echo[\"']?[ \\t]*,[ \\t]*[\"']Hello[ \\t]+from[ \\t]+ENTRYPOINT[\"'][ \\t]*\\][ \\t]*\\r?$"
+        }
+      ]
+    },
+    {
+      "filename": "task3_entrypoint_build.png",
+      "task": 3,
+      "label": "Task 3: Build my-image:entrypoint",
+      "required": [
+        {
+          "label": "Docker build uses the required image tag and context",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+(?:build|buildx[ \\t]+build)[ \\t]+(?:-t[ \\t]+|--tag(?:[ \\t]+|=))(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*image[ \\t]*:[ \\t]*entrypoint[ \\t]+\\.[ \\t]*\\r?$"
+        },
+        {
+          "label": "Build output tags the image",
+          "pattern": "^[^\\r\\n]*?(?:Successfully[ \\t]+tagged|naming[ \\t]+to|unpacking[ \\t]+to)[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*image[ \\t]*:[ \\t]*entrypoint(?=[ \\t\\r\\n]|$)"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Build failure",
+          "pattern": "(?:^|\\s)(?:ERROR:[ \\t]*(?:failed|unable)|failed[ \\t]+to[ \\t]+(?:solve|build))"
+        }
+      ]
+    },
+    {
+      "filename": "task3_entrypoint_run.png",
+      "task": 3,
+      "label": "Task 3: ENTRYPOINT runs and appends goodbye",
+      "required": [
+        {
+          "label": "Default run prints the greeting",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+run[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*image[ \\t]*:[ \\t]*entrypoint[ \\t]*\\r?$\\n(?:(?![^\\r\\n]{0,140}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|node)\\b)[^\\r\\n]*\\r?\\n){0,3}^[ \\t]*Hello[ \\t]+from[ \\t]+ENTRYPOINT[ \\t]*\\r?$"
+        },
+        {
+          "label": "Passing goodbye appends it to the greeting",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+run[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*image[ \\t]*:[ \\t]*entrypoint[ \\t]+goodbye[ \\t]*\\r?$\\n(?:(?![^\\r\\n]{0,140}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|node)\\b)[^\\r\\n]*\\r?\\n){0,3}^[ \\t]*Hello[ \\t]+from[ \\t]+ENTRYPOINT[ \\t]+goodbye[ \\t]*\\r?$"
+        }
+      ]
+    },
+    {
+      "filename": "task4_network_setup.png",
+      "task": 4,
+      "label": "Task 4: Create the bridge and start NGINX",
+      "required": [
+        {
+          "label": "Network list before and after app-net creation",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+network[ \\t]+ls[ \\t]*\\r?$\\n(?:[^\\r\\n]*\\r?\\n){0,18}^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+network[ \\t]+create[ \\t]+app[ \\t]*[-–—][ \\t]*net[ \\t]*\\r?$\\n(?:[^\\r\\n]*\\r?\\n){0,18}^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+network[ \\t]+ls[ \\t]*\\r?$"
+        },
+        {
+          "label": "Network creation returns an ID",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+network[ \\t]+create[ \\t]+app[ \\t]*[-–—][ \\t]*net[ \\t]*\\r?$\\n(?:(?![^\\r\\n]{0,140}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|node)\\b)[^\\r\\n]*\\r?\\n){0,2}^[ \\t]*(?:sha256[ \\t]*:[ \\t]*)?(?:[0-9a-fol][ \\t]*){12,64}[ \\t]*\\r?$"
+        },
+        {
+          "label": "app-net bridge in the listing",
+          "pattern": "^[ \\t]*[0-9a-fol]{10,64}[ \\t]+app[ \\t]*[-–—][ \\t]*net[ \\t]+bridge(?:[ \\t]+local)?[ \\t]*\\r?$"
+        },
+        {
+          "label": "Starting the named NGINX Alpine container returns an ID",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+run[ \\t]+(?:-d|--detach)(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)--name(?:[ \\t]+|=)nginx(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)--network(?:[ \\t]+|=)app[ \\t]*[-–—][ \\t]*net(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?nginx[ \\t]*:[ \\t]*alpine[ \\t]*\\r?$\\n(?:(?![^\\r\\n]{0,140}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|node)\\b)[^\\r\\n]*\\r?\\n){0,6}^[ \\t]*(?:sha256[ \\t]*:[ \\t]*)?(?:[0-9a-fol][ \\t]*){12,64}[ \\t]*\\r?$"
+        }
+      ]
+    },
+    {
+      "filename": "task4_alpine_ping.png",
+      "task": 4,
+      "label": "Task 4: Resolve and ping NGINX from Alpine",
+      "required": [
+        {
+          "label": "Alpine pings nginx three times on app-net",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+run[ \\t]+--rm(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)--network(?:[ \\t]+|=)app[ \\t]*[-–—][ \\t]*net(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?alpine(?:[ \\t]*:[ \\t]*latest)?(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)ping[ \\t]+-c[ \\t]+3[ \\t]+nginx[ \\t]*\\r?$"
+        },
+        {
+          "label": "nginx name resolves to an address",
+          "pattern": "\\bPING[ \\t]+nginx[ \\t]*\\([ \\t]*(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}[ \\t]*\\)"
+        },
+        {
+          "label": "At least one ping reply",
+          "pattern": "\\b\\d+[ \\t]+bytes[ \\t]+from\\b[^\\r\\n]*\\bttl[ \\t]*="
+        },
+        {
+          "label": "Three packets received and no loss",
+          "pattern": "\\b3\\s+packets?\\s+transmitted\\s*,\\s*3\\s+(?:packets?\\s+)?received\\s*,\\s*0\\s*%\\s+packet\\s+loss\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task4_alpine_http.png",
+      "task": 4,
+      "label": "Task 4: Get the NGINX page from Alpine",
+      "required": [
+        {
+          "label": "Alpine wget reaches nginx on app-net",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+run[ \\t]+--rm(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)--network(?:[ \\t]+|=)app[ \\t]*[-–—][ \\t]*net(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?alpine(?:[ \\t]*:[ \\t]*latest)?(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)wget[ \\t]+-q[ \\t]*-?[o0][ \\t]*-[ \\t]+http[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*nginx/?[ \\t]*\\r?$"
+        },
+        {
+          "label": "NGINX welcome HTML",
+          "pattern": "\\bWelcome\\s+to\\s+nginx\\s*!?"
+        }
+      ]
+    },
+    {
+      "filename": "task4_ubuntu_packages.png",
+      "task": 4,
+      "label": "Task 4: Package installation inside the Ubuntu container",
+      "required": [
+        {
+          "label": "iputils-ping installed successfully",
+          "pattern": "(?:Setting[ \\t]+up[ \\t]+iputils[ \\t]*[-–—][ \\t]*ping(?:\\s|\\(|:)|iputils[ \\t]*[-–—][ \\t]*ping[ \\t]+is[ \\t]+already[ \\t]+the[ \\t]+newest[ \\t]+version)"
+        },
+        {
+          "label": "curl installed successfully",
+          "pattern": "(?:Setting[ \\t]+up[ \\t]+curl(?:\\s|\\(|:)|curl[ \\t]+is[ \\t]+already[ \\t]+the[ \\t]+newest[ \\t]+version)"
+        },
+        {
+          "label": "Returned to the container terminal prompt",
+          "pattern": "root[ \\t]*[@g][ \\t]*[a-z0-9-]{6,64}[ \\t]*:[^\\r\\n]{0,90}?[#$]"
+        }
+      ]
+    },
+    {
+      "filename": "task4_ubuntu_http.png",
+      "task": 4,
+      "label": "Task 4: Request the NGINX page from Ubuntu",
+      "required": [
+        {
+          "label": "curl the nginx service by name",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?curl[ \\t]+http[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*nginx/?[ \\t]*\\r?$"
+        },
+        {
+          "label": "NGINX welcome HTML",
+          "pattern": "\\bWelcome\\s+to\\s+nginx\\s*!?"
+        }
+      ]
+    },
+    {
+      "filename": "task4_ubuntu_ping.png",
+      "task": 4,
+      "label": "Task 4: Ping the NGINX service from Ubuntu",
+      "required": [
+        {
+          "label": "ping nginx",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?ping[ \\t]+nginx[ \\t]*\\r?$"
+        },
+        {
+          "label": "nginx name resolves to an address",
+          "pattern": "\\bPING[ \\t]+nginx[ \\t]*\\([ \\t]*(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}[ \\t]*\\)"
+        },
+        {
+          "label": "At least one ping reply",
+          "pattern": "\\b\\d+[ \\t]+bytes[ \\t]+from\\b[^\\r\\n]*\\bttl[ \\t]*="
+        },
+        {
+          "label": "Summary reports successful receives",
+          "pattern": "\\b[1-9]\\d*\\s+packets?\\s+transmitted\\s*,\\s*[1-9]\\d*\\s+(?:packets?\\s+)?received\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task4_network_inspect.png",
+      "task": 4,
+      "label": "Task 4: Inspect both containers on app-net",
+      "required": [
+        {
+          "label": "Inspect app-net",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+network[ \\t]+inspect[ \\t]+app[ \\t]*[-–—][ \\t]*net[ \\t]*\\r?$"
+        },
+        {
+          "label": "app-net name or bridge driver in the inspect output",
+          "pattern": "[\"']?Name[\"']?[ \\t]*:[ \\t]*[\"']app[ \\t]*[-–—][ \\t]*net[\"']|[\"']?Driver[\"']?[ \\t]*:[ \\t]*[\"']bridge[\"']"
+        },
+        {
+          "label": "NGINX container name in inspect output",
+          "pattern": "[\"']?Name[\"']?[ \\t]*:[ \\t]*[\"']nginx[\"']"
+        },
+        {
+          "label": "Ubuntu container name in inspect output",
+          "pattern": "[\"']?Name[\"']?[ \\t]*:[ \\t]*[\"']ubuntu[ \\t]*[-–—][ \\t]*app[ \\t]*[-–—][ \\t]*net[\"']"
+        }
+      ]
+    },
+    {
+      "filename": "task4_network_cleanup.png",
+      "task": 4,
+      "label": "Task 4: Disconnect, reconnect and clean up the bridge",
+      "required": [
+        {
+          "label": "Disconnect nginx from app-net",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+network[ \\t]+disconnect[ \\t]+app[ \\t]*[-–—][ \\t]*net[ \\t]+nginx[ \\t]*\\r?$"
+        },
+        {
+          "label": "Reconnect nginx to app-net",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+network[ \\t]+connect[ \\t]+app[ \\t]*[-–—][ \\t]*net[ \\t]+nginx[ \\t]*\\r?$"
+        },
+        {
+          "label": "Remove nginx and show its returned name",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+(?:container[ \\t]+)?rm[ \\t]+(?:-f|--force)[ \\t]+nginx[ \\t]*\\r?$\\n(?:(?![^\\r\\n]{0,140}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|node)\\b)[^\\r\\n]*\\r?\\n){0,2}^[ \\t]*nginx[ \\t]*\\r?$"
+        },
+        {
+          "label": "Remove ubuntu-app-net and show its returned name",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+(?:container[ \\t]+)?rm[ \\t]+(?:-f|--force)[ \\t]+ubuntu[ \\t]*[-–—][ \\t]*app[ \\t]*[-–—][ \\t]*net[ \\t]*\\r?$\\n(?:(?![^\\r\\n]{0,140}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|node)\\b)[^\\r\\n]*\\r?\\n){0,2}^[ \\t]*ubuntu[ \\t]*[-–—][ \\t]*app[ \\t]*[-–—][ \\t]*net[ \\t]*\\r?$"
+        },
+        {
+          "label": "Remove app-net and show its returned name",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+network[ \\t]+rm[ \\t]+app[ \\t]*[-–—][ \\t]*net[ \\t]*\\r?$\\n(?:(?![^\\r\\n]{0,140}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|node)\\b)[^\\r\\n]*\\r?\\n){0,2}^[ \\t]*app[ \\t]*[-–—][ \\t]*net[ \\t]*\\r?$"
+        }
+      ]
+    },
+    {
+      "filename": "task5_mongo_pull.png",
+      "task": 5,
+      "label": "Task 5: Pull mongo",
+      "required": [
+        {
+          "label": "Pull the mongo image",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+pull[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?mongo(?:[ \\t]*:[ \\t]*latest)?[ \\t]*\\r?$"
+        },
+        {
+          "label": "Docker reports mongo downloaded or up to date",
+          "pattern": "\\bStatus[ \\t]*:[ \\t]*(?:Downloaded[ \\t]+newer[ \\t]+image[ \\t]+for|Image[ \\t]+is[ \\t]+up[ \\t]+to[ \\t]+date[ \\t]+for)[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?mongo[ \\t]*:[ \\t]*latest(?=[ \\t\\r\\n]|$)"
+        }
+      ]
+    },
+    {
+      "filename": "task5_mongo_express_pull.png",
+      "task": 5,
+      "label": "Task 5: Pull mongo-express",
+      "required": [
+        {
+          "label": "Pull the mongo-express image",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+pull[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?mongo[ \\t]*[-–—][ \\t]*express(?:[ \\t]*:[ \\t]*latest)?[ \\t]*\\r?$"
+        },
+        {
+          "label": "Docker reports mongo-express downloaded or up to date",
+          "pattern": "\\bStatus[ \\t]*:[ \\t]*(?:Downloaded[ \\t]+newer[ \\t]+image[ \\t]+for|Image[ \\t]+is[ \\t]+up[ \\t]+to[ \\t]+date[ \\t]+for)[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?mongo[ \\t]*[-–—][ \\t]*express[ \\t]*:[ \\t]*latest(?=[ \\t\\r\\n]|$)"
+        }
+      ]
+    },
+    {
+      "filename": "task5_images_network.png",
+      "task": 5,
+      "label": "Task 5: List the MongoDB images and create mongo-network",
+      "required": [
+        {
+          "label": "List Docker images",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+(?:images|image[ \\t]+ls)[ \\t]*\\r?$"
+        },
+        {
+          "label": "MongoDB latest image entry",
+          "pattern": "(?:^[ \\t]*(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?mongo[ \\t]*:[ \\t]*latest(?:[ \\t]+[^\\r\\n]*)?[ \\t]*\\r?$|^[ \\t]*(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?mongo[ \\t]+latest(?:[ \\t]+[^\\r\\n]*)?[ \\t]*\\r?$)"
+        },
+        {
+          "label": "Mongo Express latest image entry",
+          "pattern": "(?:^[ \\t]*(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?mongo[ \\t]*[-–—][ \\t]*express[ \\t]*:[ \\t]*latest(?:[ \\t]+[^\\r\\n]*)?[ \\t]*\\r?$|^[ \\t]*(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?mongo[ \\t]*[-–—][ \\t]*express[ \\t]+latest(?:[ \\t]+[^\\r\\n]*)?[ \\t]*\\r?$)"
+        },
+        {
+          "label": "mongo-network is created and returns an ID",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+network[ \\t]+create[ \\t]+mongo[ \\t]*[-–—][ \\t]*network[ \\t]*\\r?$\\n(?:(?![^\\r\\n]{0,140}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|node)\\b)[^\\r\\n]*\\r?\\n){0,2}^[ \\t]*(?:sha256[ \\t]*:[ \\t]*)?(?:[0-9a-fol][ \\t]*){12,64}[ \\t]*\\r?$"
+        },
+        {
+          "label": "List Docker networks",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+network[ \\t]+ls[ \\t]*\\r?$"
+        },
+        {
+          "label": "mongo-network in the network list",
+          "pattern": "^[ \\t]*[0-9a-fol]{10,64}[ \\t]+mongo[ \\t]*[-–—][ \\t]*network[ \\t]+bridge(?:[ \\t]+local)?[ \\t]*\\r?$"
+        }
+      ]
+    },
+    {
+      "filename": "task5_containers_run.png",
+      "task": 5,
+      "label": "Task 5: Start MongoDB and Mongo Express",
+      "required": [
+        {
+          "label": "MongoDB command includes its environment, network, container name and returned ID",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+run[ \\t]+(?:-d|--detach)(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)(?:-e[ \\t]+|--env(?:[ \\t]+|=))MONGO_INITDB_ROOT_USERNAME[ \\t]*=[ \\t]*admin(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)(?:-e[ \\t]+|--env(?:[ \\t]+|=))MONGO_INITDB_ROOT_PASSWORD[ \\t]*=[ \\t]*[\"']?[a-z0-9*._@%+~!<>\\[\\]$-]+[\"']?(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)--name(?:[ \\t]+|=)mongodb(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)--network(?:[ \\t]+|=)mongo[ \\t]*[-–—][ \\t]*network(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?mongo(?:[ \\t]*:[ \\t]*latest)?[ \\t]*\\r?$\\n(?:(?![^\\r\\n]{0,140}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|node)\\b)[^\\r\\n]*\\r?\\n){0,4}^[ \\t]*(?:sha256[ \\t]*:[ \\t]*)?(?:[0-9a-fol][ \\t]*){12,64}[ \\t]*\\r?$"
+        },
+        {
+          "label": "Mongo Express command includes its environment, port, network, name and returned ID",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+run[ \\t]+(?:-d|--detach)(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)(?:-p[ \\t]+|--publish(?:[ \\t]+|=))8081[ \\t]*:[ \\t]*8081(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)(?:-e[ \\t]+|--env(?:[ \\t]+|=))ME_CONFIG_MONGODB_ADMINUSERNAME[ \\t]*=[ \\t]*admin(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)(?:-e[ \\t]+|--env(?:[ \\t]+|=))ME_CONFIG_MONGODB_ADMINPASSWORD[ \\t]*=[ \\t]*[\"']?[a-z0-9*._@%+~!<>\\[\\]$-]+[\"']?(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)(?:-e[ \\t]+|--env(?:[ \\t]+|=))ME_CONFIG_MONGODB_SERVER[ \\t]*=[ \\t]*mongodb(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)--network(?:[ \\t]+|=)mongo[ \\t]*[-–—][ \\t]*network(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)--name(?:[ \\t]+|=)mongo[ \\t]*[-–—][ \\t]*express(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?mongo[ \\t]*[-–—][ \\t]*express(?:[ \\t]*:[ \\t]*latest)?[ \\t]*\\r?$\\n(?:(?![^\\r\\n]{0,140}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|node)\\b)[^\\r\\n]*\\r?\\n){0,4}^[ \\t]*(?:sha256[ \\t]*:[ \\t]*)?(?:[0-9a-fol][ \\t]*){12,64}[ \\t]*\\r?$"
+        }
+      ]
+    },
+    {
+      "filename": "task5_mongo_express_webpage.png",
+      "task": 5,
+      "label": "Task 5: Open Mongo Express after signing in",
+      "required": [
+        {
+          "label": "Browser address on port 8081",
+          "pattern": "(?<![\\w./-])(?:https?[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*)?(?:(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}|\\[[0-9a-f:]+\\]|[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)*)(?<!0\\.0\\.0\\.0)[ \\t]*:[ \\t]*8081(?![0-9])"
+        },
+        {
+          "label": "Mongo Express page",
+          "pattern": "\\bmongo[\\s-]+express\\b"
+        },
+        {
+          "label": "Database administration view after sign-in",
+          "pattern": "\\b(?:Create[\\s]+Database|Databases|Database[\\s]+Name|Add[\\s]+Database)\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task6_server_js.png",
+      "task": 6,
+      "label": "Task 6: Configure MongoDB for Node running on the host",
+      "required": [
+        {
+          "label": "Saved MongoDB URL points to localhost on port 27017",
+          "pattern": "\\bmongoUrlLocal[ \\t]*=[ \\t]*[\"']?mongodb[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*(?:[^\\r\\n/\\s\"'@]+[ \\t]*@[ \\t]*)?(?:localhost|127[ \\t]*\\.[ \\t]*0[ \\t]*\\.[ \\t]*0[ \\t]*\\.[ \\t]*1)[ \\t]*:[ \\t]*27017(?!\\d)"
+        }
+      ]
+    },
+    {
+      "filename": "task6_app_running.png",
+      "task": 6,
+      "label": "Task 6: Start Node directly on Ubuntu",
+      "required": [
+        {
+          "label": "Start node server.js",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?node[ \\t]+server[ \\t]*\\.[ \\t]*js[ \\t]*\\r?$"
+        },
+        {
+          "label": "The Node app is listening on port 3000",
+          "pattern": "\\bapp\\s+listening\\s+on\\s+port\\s+3000\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task6_webpage.png",
+      "task": 6,
+      "label": "Task 6: View the profile served by the host app",
+      "required": [
+        {
+          "label": "Browser address on port 3000",
+          "pattern": "(?<![\\w./-])(?:https?[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*)?(?:(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}|\\[[0-9a-f:]+\\]|[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)*)(?<!0\\.0\\.0\\.0)[ \\t]*:[ \\t]*3000(?![0-9])"
+        },
+        {
+          "label": "User profile page",
+          "pattern": "\\bUser\\s+profile\\b"
+        },
+        {
+          "label": "The Node app is listening on port 3000",
+          "pattern": "\\bapp\\s+listening\\s+on\\s+port\\s+3000\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task6_container_server_js.png",
+      "task": 6,
+      "label": "Task 6: Configure the container to use the mongodb hostname",
+      "required": [
+        {
+          "label": "Saved MongoDB URL names mongodb on port 27017",
+          "pattern": "\\bmongoUrlLocal[ \\t]*=[ \\t]*[\"']?mongodb[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*(?:[^\\r\\n/\\s\"'@]+[ \\t]*@[ \\t]*)?mongodb[ \\t]*:[ \\t]*27017(?!\\d)"
+        }
+      ]
+    },
+    {
+      "filename": "task6_image_build.png",
+      "task": 6,
+      "label": "Task 6: Build my-app:1.0 from the project directory",
+      "required": [
+        {
+          "label": "Changed into nodejs-app or building from its shell prompt",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?cd[ \\t]+(?:[^\\r\\n]*[/\\\\])?nodejs[ \\t]*[-–—][ \\t]*app/?[ \\t]*\\r?$|^[^\\r\\n]{1,160}/nodejs[ \\t]*[-–—][ \\t]*app/?[ \\t]*[$#%][ \\t]*(?:sudo[ \\t]+)?docker[ \\t]+build\\b"
+        },
+        {
+          "label": "Build my-app:1.0",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+(?:build|buildx[ \\t]+build)[ \\t]+(?:-t[ \\t]+|--tag(?:[ \\t]+|=))(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*app[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*0[ \\t]+\\.[ \\t]*\\r?$"
+        },
+        {
+          "label": "Successful my-app:1.0 image tag",
+          "pattern": "^[^\\r\\n]*?(?:Successfully[ \\t]+tagged|naming[ \\t]+to|unpacking[ \\t]+to)[ \\t]+(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*app[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*0(?=[ \\t\\r\\n]|$)"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Build failure",
+          "pattern": "\\b(?:failed[ \\t]+to[ \\t]+(?:solve|build)|ERROR:[ \\t]*failed)\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task6_container_webpage.png",
+      "task": 6,
+      "label": "Task 6: Run the built Node image and view its profile page",
+      "required": [
+        {
+          "label": "Named my-app container starts on mongo-network with port 3000 mapped and returns an ID",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,160}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?docker[ \\t]+run[ \\t]+(?:-d|--detach)(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)(?:-p[ \\t]+|--publish(?:[ \\t]+|=))3000[ \\t]*:[ \\t]*3000(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)--network(?:[ \\t]+|=)mongo[ \\t]*[-–—][ \\t]*network(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)--name(?:[ \\t]+|=)my[ \\t]*[-–—][ \\t]*app(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n[ \\t]*(?:>[ \\t]*)?)(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?my[ \\t]*[-–—][ \\t]*app[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*0[ \\t]*\\r?$\\n(?:(?![^\\r\\n]{0,140}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|node)\\b)[^\\r\\n]*\\r?\\n){0,5}^[ \\t]*(?:sha256[ \\t]*:[ \\t]*)?(?:[0-9a-fol][ \\t]*){12,64}[ \\t]*\\r?$"
+        },
+        {
+          "label": "Browser address on port 3000",
+          "pattern": "(?<![\\w./-])(?:https?[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*)?(?:(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}|\\[[0-9a-f:]+\\]|[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)*)(?<!0\\.0\\.0\\.0)[ \\t]*:[ \\t]*3000(?![0-9])"
+        },
+        {
+          "label": "User profile page",
+          "pattern": "\\bUser\\s+profile\\b"
+        }
+      ]
+    }
+  ]
+}
