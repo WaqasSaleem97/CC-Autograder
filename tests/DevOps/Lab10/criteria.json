@@ -1,0 +1,496 @@
+{
+  "lab": 10,
+  "source_url": "https://github.com/WaqasSaleem97/DevOps_F26/blob/006670dfac5fea888f497821fa4592d31d43a262/Labs/Lab10/README.md",
+  "source_commit": "006670dfac5fea888f497821fa4592d31d43a262",
+  "screenshot_count": 25,
+  "solution_pdf": "Lab10_Solution.pdf",
+  "scoring": "Each guided screenshot and the required solution PDF is one equal-weight check. Exam practice is excluded.",
+  "instructor_reference_git_blobs": [],
+  "screenshots": [
+    {
+      "filename": "task1_compose_yaml.png",
+      "task": 1,
+      "label": "Task 1: Compose keeps Ubuntu running and publishes NGINX",
+      "required": [
+        {
+          "label": "The Compose services section",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?services[ \\t]*:[ \\t]*[ \\t]*\\r?$"
+        },
+        {
+          "label": "Ubuntu image, named container and sleep infinity in the Ubuntu service",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?ubuntu[ \\t]*:[ \\t]*\\r?$\\r?\\n(?=(?:(?!^[ \\t]*(?:\\d+[ \\t|:]+)?(?:services|ubuntu|nginx|web|redis|include|db|wordpress)[ \\t]*:)[^\\r\\n]{0,210}\\r?\\n){0,22}^[ \\t]*(?:\\d+[ \\t|:]+)?image[ \\t]*:[ \\t]*(?:\\r?\\n[ \\t]*){0,3}[\"'‘’“”]?(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?ubuntu(?:[ \\t]*:[ \\t]*latest)?[\"'‘’“”]?[ \\t]*\\r?$)(?=(?:(?!^[ \\t]*(?:\\d+[ \\t|:]+)?(?:services|ubuntu|nginx|web|redis|include|db|wordpress)[ \\t]*:)[^\\r\\n]{0,210}\\r?\\n){0,22}^[ \\t]*(?:\\d+[ \\t|:]+)?container_name[ \\t]*:[ \\t]*(?:\\r?\\n[ \\t]*){0,3}[\"'‘’“”]?ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container[\"'‘’“”]?[ \\t]*\\r?$)(?=(?:(?!^[ \\t]*(?:\\d+[ \\t|:]+)?(?:services|ubuntu|nginx|web|redis|include|db|wordpress)[ \\t]*:)[^\\r\\n]{0,210}\\r?\\n){0,22}^[ \\t]*(?:\\d+[ \\t|:]+)?tty[ \\t]*:[ \\t]*(?:\\r?\\n[ \\t]*){0,3}[\"'‘’“”]?true[\"'‘’“”]?[ \\t]*\\r?$)(?=(?:(?!^[ \\t]*(?:\\d+[ \\t|:]+)?(?:services|ubuntu|nginx|web|redis|include|db|wordpress)[ \\t]*:)[^\\r\\n]{0,210}\\r?\\n){0,22}^[ \\t]*(?:\\d+[ \\t|:]+)?command[ \\t]*:[ \\t]*(?:\\r?\\n[ \\t]*){0,3}[\"'‘’“”]?(?:sleep[ \\t]+infinity|\\[[ \\t]*[\"'‘’“”]{0,2}sleep[\"'‘’“”]{0,2}[ \\t]*,[ \\t]*[\"'‘’“”]{0,2}infinity[\"'‘’“”]{0,2}[ \\t]*\\])[\"'‘’“”]?[ \\t]*\\r?$)"
+        },
+        {
+          "label": "NGINX image, named container and 9000:80 mapping in the NGINX service",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?nginx[ \\t]*:[ \\t]*\\r?$\\r?\\n(?=(?:(?!^[ \\t]*(?:\\d+[ \\t|:]+)?(?:services|ubuntu|nginx|web|redis|include|db|wordpress)[ \\t]*:)[^\\r\\n]{0,210}\\r?\\n){0,22}^[ \\t]*(?:\\d+[ \\t|:]+)?image[ \\t]*:[ \\t]*(?:\\r?\\n[ \\t]*){0,3}[\"'‘’“”]?(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?nginx(?:[ \\t]*:[ \\t]*latest)?[\"'‘’“”]?[ \\t]*\\r?$)(?=(?:(?!^[ \\t]*(?:\\d+[ \\t|:]+)?(?:services|ubuntu|nginx|web|redis|include|db|wordpress)[ \\t]*:)[^\\r\\n]{0,210}\\r?\\n){0,22}^[ \\t]*(?:\\d+[ \\t|:]+)?container_name[ \\t]*:[ \\t]*(?:\\r?\\n[ \\t]*){0,3}[\"'‘’“”]?nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container[\"'‘’“”]?[ \\t]*\\r?$)(?=(?:(?!^[ \\t]*(?:\\d+[ \\t|:]+)?(?:services|ubuntu|nginx|web|redis|include|db|wordpress)[ \\t]*:)[^\\r\\n]{0,210}\\r?\\n){0,22}^[ \\t]*(?:\\d+[ \\t|:]+)?ports[ \\t]*:[ \\t]*[ \\t]*\\r?$\\r?\\n(?:\\r?\\n[ \\t]*){0,3}^[ \\t]*(?:\\d+[ \\t|:]+)?-[ \\t]*(?:\\r?\\n[ \\t]*){0,3}[\"'‘’“”]?9[0o@]{3}[ \\t]*:[ \\t]*8[0o@][\"'‘’“”]?[ \\t]*\\r?$)"
+        }
+      ]
+    },
+    {
+      "filename": "task1_compose_ps.png",
+      "task": 1,
+      "label": "Task 1: Ubuntu and NGINX are running under Compose",
+      "required": [
+        {
+          "label": "List Compose services with docker compose ps",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$"
+        },
+        {
+          "label": "ubuntu_container is Up",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,25}^[ \\t]*ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container(?=[ \\t\\r\\n]|$)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){1,460}?\\bUp[ \\t]+(?:[0-9]+|About\\b|Less\\b)"
+        },
+        {
+          "label": "nginx_container is Up with 9000 mapped to 80",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,25}^[ \\t]*nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container(?=[ \\t\\r\\n]|$)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){1,460}?\\bUp[ \\t]+(?:[0-9]+|About\\b|Less\\b)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){0,320}?(?<![0-9a-z])9[0o@©][0o@©][0o@©][ \\t]*(?:-+[ \\t]*>|→)[ \\t]*8[0o@©][ \\t]*/[ \\t]*tcp\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task1_nginx_curl.png",
+      "task": 1,
+      "label": "Task 1: Fetch the NGINX HTML over the Compose network",
+      "required": [
+        {
+          "label": "Use curl with the NGINX container hostname",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?curl[ \\t]+(?:(?:-fsS|-s|-S|-f|--fail|--silent)[ \\t]+)*[\"'‘’“”]?http[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container/?[\"'‘’“”]?[ \\t]*\\r?$"
+        },
+        {
+          "label": "Curl returns the NGINX welcome HTML",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?curl[ \\t]+(?:(?:-fsS|-s|-S|-f|--fail|--silent)[ \\t]+)*[\"'‘’“”]?http[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container/?[\"'‘’“”]?[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,24}^[ \\t]*<(?:title|h1)>[ \\t]*\\bWelcome\\s+to\\s+nginx\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task1_nginx_ping.png",
+      "task": 1,
+      "label": "Task 1: Get successful ping replies from NGINX",
+      "required": [
+        {
+          "label": "Ping nginx_container",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?ping[ \\t]+(?:-c[ \\t]+[1-9][0-9]?[ \\t]+)?nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container[ \\t]*\\r?$"
+        },
+        {
+          "label": "NGINX ping gets at least one reply",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?ping[ \\t]+(?:-c[ \\t]+[1-9][0-9]?[ \\t]+)?nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,12}^[ \\t]*\\d+[ \\t]+bytes[ \\t]+from[ \\t]+[^\\r\\n]{2,140}\\b(?:icmp[ \\t]*_[ \\t]*seq|seq)[ \\t]*=[ \\t]*[0-9li]+\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task1_nginx_webpage.png",
+      "task": 1,
+      "label": "Task 1: Open NGINX in the browser",
+      "required": [
+        {
+          "label": "Browser address on port 9000",
+          "pattern": "(?<![\\w./<>-])(?:https?[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*)?(?:\\[[0-9a-f:.]+\\]|(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}|[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)*)(?<!0\\.0\\.0\\.0)[ \\t]*:[ \\t]*9[0o@©][0o@©][0o@©](?![0-9a-z@©])(?=[ \\t\\r\\n/?#]|$)(?![ \\t]*(?:-+>|/tcp\\b))"
+        },
+        {
+          "label": "NGINX welcome page",
+          "pattern": "\\bWelcome\\s+to\\s+nginx\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task2_compose_ps.png",
+      "task": 2,
+      "label": "Task 2: Flask runs on published port 8000",
+      "required": [
+        {
+          "label": "List Compose services",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$"
+        },
+        {
+          "label": "Task 2 web service is Up and exposes 8000:5000",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,25}^[ \\t]*task2[-_]web[-_][1-9li][0-9]*(?=[ \\t\\r\\n]|$)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){1,460}?\\bUp[ \\t]+(?:[0-9]+|About\\b|Less\\b)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){0,320}?(?<![0-9a-z])8[0o@©][0o@©][0o@©][ \\t]*(?:-+[ \\t]*>|→)[ \\t]*5[0o@©][0o@©][0o@©][ \\t]*/[ \\t]*tcp\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task2_flask_webpage.png",
+      "task": 2,
+      "label": "Task 2: Show Flask inside Docker",
+      "required": [
+        {
+          "label": "Browser address on port 8000",
+          "pattern": "(?<![\\w./<>-])(?:https?[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*)?(?:\\[[0-9a-f:.]+\\]|(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}|[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)*)(?<!0\\.0\\.0\\.0)[ \\t]*:[ \\t]*8[0o@©][0o@©][0o@©](?![0-9a-z@©])(?=[ \\t\\r\\n/?#]|$)(?![ \\t]*(?:-+>|/tcp\\b))"
+        },
+        {
+          "label": "Original Flask page message",
+          "pattern": "\\bFlask\\s+inside\\s+Docker\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task2_compose_down.png",
+      "task": 2,
+      "label": "Task 2: Stop and remove the Flask container",
+      "required": [
+        {
+          "label": "Compose down",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]*\\r?$"
+        },
+        {
+          "label": "Task 2 Flask container removed",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,29}^[ \\t]*(?:(?:[✔✓√⠿⠋+>#]|v[vy]?)[ \\t]*)?(?:Container[ \\t]+task2[-_]web[-_][1-9li][0-9]*[ \\t]+Removed\\b|Removed[ \\t]+Container[ \\t]+task2[-_]web[-_][1-9li][0-9]*(?=[ \\t\\r\\n]|$)|Removing[ \\t]+task2[-_]web[-_][1-9li][0-9]*[ \\t]*\\.[ \\t]*\\.[ \\t]*\\.[ \\t]*done\\b)"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Compose cleanup error",
+          "pattern": "(?:Error response from daemon|failed to remove|no configuration file provided)"
+        }
+      ]
+    },
+    {
+      "filename": "task3_compose_watch.png",
+      "task": 3,
+      "label": "Task 3: Show Compose Watch syncing the app.py change",
+      "required": [
+        {
+          "label": "Compose Watch enabled or syncing the web service",
+          "pattern": "(?:(?:\\bWatch[ \\t]+(?:is[ \\t]+)?(?:enabled|started)\\b|\\bwatching[ \\t]+(?:for[ \\t]+)?changes\\b|^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?up[ \\t]+--watch[ \\t]*\\r?$)|\\b(?:Syncing|Synced|Synchroniz(?:ing|ed))[ \\t]+(?:service[ \\t]+)?[\"'‘’“”]?web[\"'‘’“”]?\\b|\\b(?:Syncing|Synced|Synchroniz(?:ing|ed))\\b[^\\r\\n]{0,155}\\bapp[ \\t]*\\.[ \\t]*py\\b)"
+        },
+        {
+          "label": "The app.py change was synced or reloaded",
+          "pattern": "(?:\\bDetected[ \\t]+change(?:s)?\\b[^\\r\\n]{0,125}\\bapp[ \\t]*\\.[ \\t]*py\\b[^\\r\\n]{0,60}(?:\\r?\\n[ \\t]*){0,3}\\breload(?:ing|ed)?\\b|\\b(?:Syncing|Synced|Synchroniz(?:ing|ed))\\b[^\\r\\n]{0,155}\\bapp[ \\t]*\\.[ \\t]*py\\b)"
+        }
+      ]
+    },
+    {
+      "filename": "task3_flask_updated_page.png",
+      "task": 3,
+      "label": "Task 3: View the updated Compose Watch page",
+      "required": [
+        {
+          "label": "Browser address on port 8000",
+          "pattern": "(?<![\\w./<>-])(?:https?[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*)?(?:\\[[0-9a-f:.]+\\]|(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}|[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)*)(?<!0\\.0\\.0\\.0)[ \\t]*:[ \\t]*8[0o@©][0o@©][0o@©](?![0-9a-z@©])(?=[ \\t\\r\\n/?#]|$)(?![ \\t]*(?:-+>|/tcp\\b))"
+        },
+        {
+          "label": "Updated Flask message",
+          "pattern": "\\bFlask\\s+updated\\s+with\\s+Compose\\s+Watch\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task4_compose_ps.png",
+      "task": 4,
+      "label": "Task 4: Flask and Redis run in the same Compose project",
+      "required": [
+        {
+          "label": "List Compose services",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$"
+        },
+        {
+          "label": "Task 4 Redis service is Up",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,25}^[ \\t]*task4[-_]redis[-_][1-9li][0-9]*(?=[ \\t\\r\\n]|$)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){1,460}?\\bUp[ \\t]+(?:[0-9]+|About\\b|Less\\b)"
+        },
+        {
+          "label": "Task 4 web service is Up and exposes 8000:5000",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,25}^[ \\t]*task4[-_]web[-_][1-9li][0-9]*(?=[ \\t\\r\\n]|$)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){1,460}?\\bUp[ \\t]+(?:[0-9]+|About\\b|Less\\b)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){0,320}?(?<![0-9a-z])8[0o@©][0o@©][0o@©][ \\t]*(?:-+[ \\t]*>|→)[ \\t]*5[0o@©][0o@©][0o@©][ \\t]*/[ \\t]*tcp\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task4_counter_first_visit.png",
+      "task": 4,
+      "label": "Task 4: Read the first Redis-backed visit count",
+      "required": [
+        {
+          "label": "Browser address on port 8000",
+          "pattern": "(?<![\\w./<>-])(?:https?[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*)?(?:\\[[0-9a-f:.]+\\]|(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}|[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)*)(?<!0\\.0\\.0\\.0)[ \\t]*:[ \\t]*8[0o@©][0o@©][0o@©](?![0-9a-z@©])(?=[ \\t\\r\\n/?#]|$)(?![ \\t]*(?:-+>|/tcp\\b))"
+        },
+        {
+          "label": "Rendered Flask visit count",
+          "pattern": "\\bYou\\s+have\\s+visited\\s+this\\s+page\\s+(?P<visits>[1-9][0-9]{0,6})\\s+times\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task4_counter_after_refresh.png",
+      "task": 4,
+      "label": "Task 4: Verify a higher visit count after refreshing",
+      "required": [
+        {
+          "label": "Browser address on port 8000",
+          "pattern": "(?<![\\w./<>-])(?:https?[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*)?(?:\\[[0-9a-f:.]+\\]|(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}|[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)*)(?<!0\\.0\\.0\\.0)[ \\t]*:[ \\t]*8[0o@©][0o@©][0o@©](?![0-9a-z@©])(?=[ \\t\\r\\n/?#]|$)(?![ \\t]*(?:-+>|/tcp\\b))"
+        },
+        {
+          "label": "Rendered visit count increases after refresh",
+          "pattern": "\\bYou\\s+have\\s+visited\\s+this\\s+page\\s+(?P<visits>[1-9][0-9]{0,6})\\s+times\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task4_compose_down.png",
+      "task": 4,
+      "label": "Task 4: Remove the Flask and Redis containers",
+      "required": [
+        {
+          "label": "Compose down",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]*\\r?$"
+        },
+        {
+          "label": "Task 4 Flask container removed",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,29}^[ \\t]*(?:(?:[✔✓√⠿⠋+>#]|v[vy]?)[ \\t]*)?(?:Container[ \\t]+task4[-_]web[-_][1-9li][0-9]*[ \\t]+Removed\\b|Removed[ \\t]+Container[ \\t]+task4[-_]web[-_][1-9li][0-9]*(?=[ \\t\\r\\n]|$)|Removing[ \\t]+task4[-_]web[-_][1-9li][0-9]*[ \\t]*\\.[ \\t]*\\.[ \\t]*\\.[ \\t]*done\\b)"
+        },
+        {
+          "label": "Task 4 Redis container removed",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,29}^[ \\t]*(?:(?:[✔✓√⠿⠋+>#]|v[vy]?)[ \\t]*)?(?:Container[ \\t]+task4[-_]redis[-_][1-9li][0-9]*[ \\t]+Removed\\b|Removed[ \\t]+Container[ \\t]+task4[-_]redis[-_][1-9li][0-9]*(?=[ \\t\\r\\n]|$)|Removing[ \\t]+task4[-_]redis[-_][1-9li][0-9]*[ \\t]*\\.[ \\t]*\\.[ \\t]*\\.[ \\t]*done\\b)"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Compose cleanup error",
+          "pattern": "(?:Error response from daemon|failed to remove|no configuration file provided)"
+        }
+      ]
+    },
+    {
+      "filename": "task5_compose_files.png",
+      "task": 5,
+      "label": "Task 5: Include the separate Redis Compose file",
+      "required": [
+        {
+          "label": "Show the infra.yaml filename",
+          "pattern": "(?:^[^\\r\\n]{0,160}\\b(?:cat|less|bat|nano|vim|code)[ \\t]+[^\\r\\n]{0,125}\\binfra[ \\t]*\\.[ \\t]*ya?ml\\b|^[ \\t]*(?:[a-z0-9_./~]+/)?infra[ \\t]*\\.[ \\t]*ya?ml(?:[ \\t]+[-:|][^\\r\\n]{0,65})?[ \\t]*\\r?$)"
+        },
+        {
+          "label": "Show the compose.yaml filename",
+          "pattern": "(?:^[^\\r\\n]{0,160}\\b(?:cat|less|bat|nano|vim|code)[ \\t]+[^\\r\\n]{0,125}\\bcompose[ \\t]*\\.[ \\t]*ya?ml\\b|^[ \\t]*(?:[a-z0-9_./~]+/)?compose[ \\t]*\\.[ \\t]*ya?ml(?:[ \\t]+[-:|][^\\r\\n]{0,65})?[ \\t]*\\r?$)"
+        },
+        {
+          "label": "infra.yaml defines the Redis Alpine service",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?redis[ \\t]*:[ \\t]*\\r?$\\r?\\n(?=(?:(?!^[ \\t]*(?:\\d+[ \\t|:]+)?(?:services|ubuntu|nginx|web|redis|include|db|wordpress)[ \\t]*:)[^\\r\\n]{0,210}\\r?\\n){0,22}^[ \\t]*(?:\\d+[ \\t|:]+)?image[ \\t]*:[ \\t]*(?:\\r?\\n[ \\t]*){0,3}[\"'‘’“”]?(?:(?:docker[ \\t]*\\.[ \\t]*io[ \\t]*/[ \\t]*)?library[ \\t]*/[ \\t]*)?redis[ \\t]*:[ \\t]*alpine[\"'‘’“”]?[ \\t]*\\r?$)"
+        },
+        {
+          "label": "The primary Compose file includes infra.yaml",
+          "pattern": "(?:^[ \\t]*(?:\\d+[ \\t|:]+)?include[ \\t]*:[ \\t]*[ \\t]*\\r?$\\r?\\n(?:\\r?\\n[ \\t]*){0,3}^[ \\t]*(?:\\d+[ \\t|:]+)?-[ \\t]*(?:\\r?\\n[ \\t]*){0,3}[\"'‘’“”]?infra[ \\t]*\\.[ \\t]*ya?ml[\"'‘’“”]?[ \\t]*\\r?$|^[ \\t]*(?:\\d+[ \\t|:]+)?include[ \\t]*:[ \\t]*(?:\\r?\\n[ \\t]*){0,3}[\"'‘’“”]?\\[[ \\t]*[\"'‘’“”]?infra[ \\t]*\\.[ \\t]*ya?ml[\"'‘’“”]?[ \\t]*\\][\"'‘’“”]?[ \\t]*\\r?$)"
+        },
+        {
+          "label": "The web service builds locally, depends on Redis and publishes 8000:5000",
+          "pattern": "^[ \\t]*(?:\\d+[ \\t|:]+)?web[ \\t]*:[ \\t]*\\r?$\\r?\\n(?=(?:(?!^[ \\t]*(?:\\d+[ \\t|:]+)?(?:services|ubuntu|nginx|web|redis|include|db|wordpress)[ \\t]*:)[^\\r\\n]{0,210}\\r?\\n){0,22}^[ \\t]*(?:\\d+[ \\t|:]+)?build[ \\t]*:[ \\t]*(?:\\r?\\n[ \\t]*){0,3}[\"'‘’“”]?\\.[\"'‘’“”]?[ \\t]*\\r?$)(?=(?:(?!^[ \\t]*(?:\\d+[ \\t|:]+)?(?:services|ubuntu|nginx|web|redis|include|db|wordpress)[ \\t]*:)[^\\r\\n]{0,210}\\r?\\n){0,22}^[ \\t]*(?:\\d+[ \\t|:]+)?depends[ \\t]*(?:_|[ \\t]+)[ \\t]*on[ \\t]*:[ \\t]*[ \\t]*\\r?$\\r?\\n(?:\\r?\\n[ \\t]*){0,3}^[ \\t]*(?:\\d+[ \\t|:]+)?-[ \\t]*(?:\\r?\\n[ \\t]*){0,3}[\"'‘’“”]?redis[\"'‘’“”]?[ \\t]*\\r?$)(?=(?:(?!^[ \\t]*(?:\\d+[ \\t|:]+)?(?:services|ubuntu|nginx|web|redis|include|db|wordpress)[ \\t]*:)[^\\r\\n]{0,210}\\r?\\n){0,22}^[ \\t]*(?:\\d+[ \\t|:]+)?ports[ \\t]*:[ \\t]*[ \\t]*\\r?$\\r?\\n(?:\\r?\\n[ \\t]*){0,3}^[ \\t]*(?:\\d+[ \\t|:]+)?-[ \\t]*(?:\\r?\\n[ \\t]*){0,3}[\"'‘’“”]?8[0o@]{3}[ \\t]*:[ \\t]*5[0o@]{3}[\"'‘’“”]?[ \\t]*\\r?$)"
+        }
+      ]
+    },
+    {
+      "filename": "task5_counter_page.png",
+      "task": 5,
+      "label": "Task 5: View the counter after refreshing the split Compose project",
+      "required": [
+        {
+          "label": "Browser address on port 8000",
+          "pattern": "(?<![\\w./<>-])(?:https?[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*)?(?:\\[[0-9a-f:.]+\\]|(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}|[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)*)(?<!0\\.0\\.0\\.0)[ \\t]*:[ \\t]*8[0o@©][0o@©][0o@©](?![0-9a-z@©])(?=[ \\t\\r\\n/?#]|$)(?![ \\t]*(?:-+>|/tcp\\b))"
+        },
+        {
+          "label": "Rendered Flask visit count",
+          "pattern": "\\bYou\\s+have\\s+visited\\s+this\\s+page\\s+(?P<visits>(?:[2-9]|[1-9][0-9]{1,6}))\\s+times\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task5_compose_down.png",
+      "task": 5,
+      "label": "Task 5: Remove the split project's Flask and Redis containers",
+      "required": [
+        {
+          "label": "Compose down",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]*\\r?$"
+        },
+        {
+          "label": "Task 5 Flask container removed",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,29}^[ \\t]*(?:(?:[✔✓√⠿⠋+>#]|v[vy]?)[ \\t]*)?(?:Container[ \\t]+task5[-_]web[-_][1-9li][0-9]*[ \\t]+Removed\\b|Removed[ \\t]+Container[ \\t]+task5[-_]web[-_][1-9li][0-9]*(?=[ \\t\\r\\n]|$)|Removing[ \\t]+task5[-_]web[-_][1-9li][0-9]*[ \\t]*\\.[ \\t]*\\.[ \\t]*\\.[ \\t]*done\\b)"
+        },
+        {
+          "label": "Task 5 Redis container removed",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,29}^[ \\t]*(?:(?:[✔✓√⠿⠋+>#]|v[vy]?)[ \\t]*)?(?:Container[ \\t]+task5[-_]redis[-_][1-9li][0-9]*[ \\t]+Removed\\b|Removed[ \\t]+Container[ \\t]+task5[-_]redis[-_][1-9li][0-9]*(?=[ \\t\\r\\n]|$)|Removing[ \\t]+task5[-_]redis[-_][1-9li][0-9]*[ \\t]*\\.[ \\t]*\\.[ \\t]*\\.[ \\t]*done\\b)"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Compose cleanup error",
+          "pattern": "(?:Error response from daemon|failed to remove|no configuration file provided)"
+        }
+      ]
+    },
+    {
+      "filename": "task6_compose_ps.png",
+      "task": 6,
+      "label": "Task 6: MariaDB and WordPress are running",
+      "required": [
+        {
+          "label": "List Compose services",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$"
+        },
+        {
+          "label": "Task 6 db service is Up",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,25}^[ \\t]*task6[-_]db[-_][1-9li][0-9]*(?=[ \\t\\r\\n]|$)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){1,460}?\\bUp[ \\t]+(?:[0-9]+|About\\b|Less\\b)"
+        },
+        {
+          "label": "Task 6 WordPress service is Up and publishes port 80",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,25}^[ \\t]*task6[-_]wordpress[-_][1-9li][0-9]*(?=[ \\t\\r\\n]|$)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){1,460}?\\bUp[ \\t]+(?:[0-9]+|About\\b|Less\\b)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){0,320}?(?<![0-9a-z])8[0o@©][ \\t]*(?:-+[ \\t]*>|→)[ \\t]*8[0o@©][ \\t]*/[ \\t]*tcp\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task6_wordpress_dashboard.png",
+      "task": 6,
+      "label": "Task 6: Show the installed WordPress admin dashboard",
+      "required": [
+        {
+          "label": "Browser address shows wp-admin on the WordPress host",
+          "pattern": "(?<![\\w./<>-])(?:https?[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*)?(?:\\[[0-9a-f:.]+\\]|(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}|[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)*)(?:[ \\t]*:[ \\t]*80)?[ \\t]*/[ \\t]*wp[ \\t]*[-–—][ \\t]*admin(?=[ \\t\\r\\n/?#]|$)"
+        },
+        {
+          "label": "WordPress Dashboard is open",
+          "pattern": "\\bDashboard\\b"
+        },
+        {
+          "label": "Dashboard widgets or WordPress admin menu",
+          "pattern": "\\b(?:At\\s+a\\s+Glance|Quick\\s+Draft|Welcome\\s+to\\s+WordPress|Posts[\\s\\S]{0,140}Media[\\s\\S]{0,140}Pages)\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task6_compose_down_volumes.png",
+      "task": 6,
+      "label": "Task 6: Remove the WordPress and DB containers with both volumes",
+      "required": [
+        {
+          "label": "Compose down with volume removal",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]+(?:-v|--volumes)[ \\t]*\\r?$"
+        },
+        {
+          "label": "Task 6 WordPress container removed",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]+(?:-v|--volumes)[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,29}^[ \\t]*(?:(?:[✔✓√⠿⠋+>#]|v[vy]?)[ \\t]*)?(?:Container[ \\t]+task6[-_]wordpress[-_][1-9li][0-9]*[ \\t]+Removed\\b|Removed[ \\t]+Container[ \\t]+task6[-_]wordpress[-_][1-9li][0-9]*(?=[ \\t\\r\\n]|$)|Removing[ \\t]+task6[-_]wordpress[-_][1-9li][0-9]*[ \\t]*\\.[ \\t]*\\.[ \\t]*\\.[ \\t]*done\\b)"
+        },
+        {
+          "label": "Task 6 MariaDB container removed",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]+(?:-v|--volumes)[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,29}^[ \\t]*(?:(?:[✔✓√⠿⠋+>#]|v[vy]?)[ \\t]*)?(?:Container[ \\t]+task6[-_]db[-_][1-9li][0-9]*[ \\t]+Removed\\b|Removed[ \\t]+Container[ \\t]+task6[-_]db[-_][1-9li][0-9]*(?=[ \\t\\r\\n]|$)|Removing[ \\t]+task6[-_]db[-_][1-9li][0-9]*[ \\t]*\\.[ \\t]*\\.[ \\t]*\\.[ \\t]*done\\b)"
+        },
+        {
+          "label": "wp_data volume removed",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]+(?:-v|--volumes)[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,29}^[ \\t]*(?:(?:[✔✓√⠿⠋+>#]|v[vy]?)[ \\t]*)?(?:Volume[ \\t]+(?:task6[-_])?wp_data[ \\t]+Removed\\b|Removed[ \\t]+Volume[ \\t]+(?:task6[-_])?wp_data(?=[ \\t\\r\\n]|$)|Removing[ \\t]+(?:task6[-_])?wp_data[ \\t]*\\.[ \\t]*\\.[ \\t]*\\.[ \\t]*done\\b)"
+        },
+        {
+          "label": "db_data volume removed",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]+(?:-v|--volumes)[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,29}^[ \\t]*(?:(?:[✔✓√⠿⠋+>#]|v[vy]?)[ \\t]*)?(?:Volume[ \\t]+(?:task6[-_])?db_data[ \\t]+Removed\\b|Removed[ \\t]+Volume[ \\t]+(?:task6[-_])?db_data(?=[ \\t\\r\\n]|$)|Removing[ \\t]+(?:task6[-_])?db_data[ \\t]*\\.[ \\t]*\\.[ \\t]*\\.[ \\t]*done\\b)"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Compose cleanup error",
+          "pattern": "(?:Error response from daemon|failed to remove|no configuration file provided)"
+        }
+      ]
+    },
+    {
+      "filename": "task7_mongo_express_webpage.png",
+      "task": 7,
+      "label": "Task 7: Show the Mongo Express admin page after sign-in",
+      "required": [
+        {
+          "label": "Browser address on port 8080",
+          "pattern": "(?<![\\w./<>-])(?:https?[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*)?(?:\\[[0-9a-f:.]+\\]|(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}|[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)*)(?<!0\\.0\\.0\\.0)[ \\t]*:[ \\t]*8[0o@©]8[0o@©](?![0-9a-z@©])(?=[ \\t\\r\\n/?#]|$)(?![ \\t]*(?:-+>|/tcp\\b))"
+        },
+        {
+          "label": "Mongo Express interface",
+          "pattern": "\\bMongo[\\s-]+Express\\b"
+        },
+        {
+          "label": "Signed-in database administration view",
+          "pattern": "\\b(?:Create\\s+Database|Add\\s+Database|Database\\s+Name|Databases)\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task7_profile_webpage.png",
+      "task": 7,
+      "label": "Task 7: Open the Node.js profile app",
+      "required": [
+        {
+          "label": "Browser address on port 3000",
+          "pattern": "(?<![\\w./<>-])(?:https?[ \\t]*:[ \\t]*/[ \\t]*/[ \\t]*)?(?:\\[[0-9a-f:.]+\\]|(?:\\d{1,3}[ \\t]*\\.[ \\t]*){3}\\d{1,3}|[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)*)(?<!0\\.0\\.0\\.0)[ \\t]*:[ \\t]*3[0o@©][0o@©][0o@©](?![0-9a-z@©])(?=[ \\t\\r\\n/?#]|$)(?![ \\t]*(?:-+>|/tcp\\b))"
+        },
+        {
+          "label": "User profile screen",
+          "pattern": "\\bUser\\s+profile\\b"
+        },
+        {
+          "label": "Visible profile fields",
+          "pattern": "\\b(?:Interests|Name\\s*:[\\s\\S]{0,240}Email\\s*:)\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task7_compose_ps.png",
+      "task": 7,
+      "label": "Task 7: All three staging services are Up on the published ports",
+      "required": [
+        {
+          "label": "List staging Compose services",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$"
+        },
+        {
+          "label": "Node my-app is Up with port 3000",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,25}^[ \\t]*my[ \\t]*[-–—][ \\t]*app(?=[ \\t\\r\\n]|$)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){1,460}?\\bUp[ \\t]+(?:[0-9]+|About\\b|Less\\b)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){0,320}?(?<![0-9a-z])3[0o@©][0o@©][0o@©][ \\t]*(?:-+[ \\t]*>|→)[ \\t]*3[0o@©][0o@©][0o@©][ \\t]*/[ \\t]*tcp\\b"
+        },
+        {
+          "label": "MongoDB is Up with port 27017",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,25}^[ \\t]*(?:mongo|mongodb)(?=[ \\t\\r\\n]|$)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){1,460}?\\bUp[ \\t]+(?:[0-9]+|About\\b|Less\\b)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){0,320}?(?<![0-9a-z])27[0o@©]17[ \\t]*(?:-+[ \\t]*>|→)[ \\t]*27[0o@©]17[ \\t]*/[ \\t]*tcp\\b"
+        },
+        {
+          "label": "Mongo Express is Up with 8080 mapped to 8081",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?ps(?:[ \\t]+(?:-a|--all))?[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,25}^[ \\t]*mongo[ \\t]*[-–—][ \\t]*express(?=[ \\t\\r\\n]|$)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){1,460}?\\bUp[ \\t]+(?:[0-9]+|About\\b|Less\\b)(?:(?!\\b(?:Exited(?:[ \\t]*\\(|\\b)|Restarting|Paused|Dead|Removal In Progress)\\b)[^\\r\\n]|\\r?\\n(?![ \\t]*(?:(?:ubuntu[ \\t]*(?:_|[ \\t]+)[ \\t]*container|nginx[ \\t]*(?:_|[ \\t]+)[ \\t]*container|mongo[ \\t]*[-–—][ \\t]*express|mongodb|mongo|my[ \\t]*[-–—][ \\t]*app|[a-z0-9][a-z0-9_.-]*[-_][0-9li]+)[ \\t]+\\S|[^\\r\\n]{0,145}[$#%][ \\t]*(?:sudo[ \\t]+)?(?:docker|docker-compose)\\b))){0,320}?(?<![0-9a-z])8[0o@©]8[0o@©][ \\t]*(?:-+[ \\t]*>|→)[ \\t]*8[0o@©]81[ \\t]*/[ \\t]*tcp\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task7_compose_logs.png",
+      "task": 7,
+      "label": "Task 7: Show a successful startup line in the Compose logs",
+      "required": [
+        {
+          "label": "View the Compose service logs",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?logs(?:[ \\t]+(?:--tail(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*)[1-9][0-9]{0,3}|-f|--follow|my[ \\t]*[-–—][ \\t]*app|mongo[ \\t]*[-–—][ \\t]*express|mongodb))*[ \\t]*\\r?$"
+        },
+        {
+          "label": "Node app or Mongo Express actually reports that it is listening",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?logs(?:[ \\t]+(?:--tail(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*)[1-9][0-9]{0,3}|-f|--follow|my[ \\t]*[-–—][ \\t]*app|mongo[ \\t]*[-–—][ \\t]*express|mongodb))*[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,55}^[ \\t]*(?:[a-z0-9_.-]+[ \\t]*\\|[ \\t]*)?(?:app[ \\t]+listening[ \\t]+on[ \\t]+port[ \\t]+3[0o@©][0o@©][0o@©]\\b|Mongo[\\s-]+Express[^\\r\\n]{0,100}\\blistening\\b[^\\r\\n]{0,100}(?::|port[ \\t]+)8[0o@©]81\\b)"
+        }
+      ]
+    },
+    {
+      "filename": "task7_compose_down_volumes.png",
+      "task": 7,
+      "label": "Task 7: Remove the staging containers and persistent volume",
+      "required": [
+        {
+          "label": "Compose down with volume removal",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]+(?:-v|--volumes)[ \\t]*\\r?$"
+        },
+        {
+          "label": "App container removed",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]+(?:-v|--volumes)[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,29}^[ \\t]*(?:(?:[✔✓√⠿⠋+>#]|v[vy]?)[ \\t]*)?(?:Container[ \\t]+my[ \\t]*[-–—][ \\t]*app[ \\t]+Removed\\b|Removed[ \\t]+Container[ \\t]+my[ \\t]*[-–—][ \\t]*app(?=[ \\t\\r\\n]|$)|Removing[ \\t]+my[ \\t]*[-–—][ \\t]*app[ \\t]*\\.[ \\t]*\\.[ \\t]*\\.[ \\t]*done\\b)"
+        },
+        {
+          "label": "MongoDB container removed",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]+(?:-v|--volumes)[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,29}^[ \\t]*(?:(?:[✔✓√⠿⠋+>#]|v[vy]?)[ \\t]*)?(?:Container[ \\t]+(?:mongo|mongodb)[ \\t]+Removed\\b|Removed[ \\t]+Container[ \\t]+(?:mongo|mongodb)(?=[ \\t\\r\\n]|$)|Removing[ \\t]+(?:mongo|mongodb)[ \\t]*\\.[ \\t]*\\.[ \\t]*\\.[ \\t]*done\\b)"
+        },
+        {
+          "label": "Mongo Express container removed",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]+(?:-v|--volumes)[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,29}^[ \\t]*(?:(?:[✔✓√⠿⠋+>#]|v[vy]?)[ \\t]*)?(?:Container[ \\t]+mongo[ \\t]*[-–—][ \\t]*express[ \\t]+Removed\\b|Removed[ \\t]+Container[ \\t]+mongo[ \\t]*[-–—][ \\t]*express(?=[ \\t\\r\\n]|$)|Removing[ \\t]+mongo[ \\t]*[-–—][ \\t]*express[ \\t]*\\.[ \\t]*\\.[ \\t]*\\.[ \\t]*done\\b)"
+        },
+        {
+          "label": "mongo-data volume removed",
+          "pattern": "^[ \\t]*(?:[^\\r\\n]{0,155}?[$#%][ \\t]*)?(?:sudo[ \\t]+)?(?:docker[ \\t]+compose|docker-compose)[ \\t]+(?:(?:-p[ \\t]+|--project-name(?:(?:[ \\t]+|[ \\t]*(?:\\\\[ \\t]*)?\\r?\\n(?:[ \\t]*\\r?\\n){0,2}[ \\t]*(?:>[ \\t]*)?)|[ \\t]*=[ \\t]*))[a-z0-9_.-]+[ \\t]+)?down[ \\t]+(?:-v|--volumes)[ \\t]*\\r?$\\r?\\n(?:(?!^[ \\t]*(?:[^\\r\\n]{0,120}?[$#%][ \\t]*(?:sudo[ \\t]+)?\\S|(?:docker|docker-compose|cat|echo|ls)[ \\t]+))[^\\r\\n]{0,450}\\r?\\n){0,29}^[ \\t]*(?:(?:[✔✓√⠿⠋+>#]|v[vy]?)[ \\t]*)?(?:Volume[ \\t]+(?:[a-z0-9_.-]+[_-])?mongo[ \\t]*[-–—][ \\t]*data[ \\t]+Removed\\b|Removed[ \\t]+Volume[ \\t]+(?:[a-z0-9_.-]+[_-])?mongo[ \\t]*[-–—][ \\t]*data(?=[ \\t\\r\\n]|$)|Removing[ \\t]+(?:[a-z0-9_.-]+[_-])?mongo[ \\t]*[-–—][ \\t]*data[ \\t]*\\.[ \\t]*\\.[ \\t]*\\.[ \\t]*done\\b)"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Compose cleanup error",
+          "pattern": "(?:Error response from daemon|failed to remove|no configuration file provided)"
+        }
+      ]
+    }
+  ]
+}

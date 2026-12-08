@@ -1,0 +1,105 @@
+"""Offline rubric regression tests; no Docker or student code is run."""
+import json
+from pathlib import Path
+import sys
+import unittest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import evidence_grader as grader
+
+LAB = 10
+RUBRIC = grader.load_rubric(HERE / "criteria.json")
+SAMPLES = json.loads((HERE / f"lab{LAB}-ocr.json").read_text(encoding="utf-8"))
+CHECKS = {check["filename"]: check for check in RUBRIC["screenshots"]}
+USER = "student-name"
+
+
+class CriteriaTests(unittest.TestCase):
+    def problems(self, name, text, username=USER):
+        return grader.evidence_problems(CHECKS[name], text, username)
+
+    def test_every_published_file_has_a_passing_fixture_and_identity_check(self):
+        self.assertEqual(len(CHECKS), 25)
+        self.assertEqual(list(CHECKS), list(SAMPLES))
+        self.assertEqual(RUBRIC["solution_pdf"], f"Lab{LAB}_Solution.pdf")
+        for name, text in SAMPLES.items():
+            with self.subTest(filename=name):
+                self.assertEqual(self.problems(name, text), [])
+                self.assertTrue(self.problems(name, text, "other-student"))
+                self.assertTrue(self.problems(name, "student-name@ubuntu:~$ echo complete"))
+
+    def test_wrong_task_evidence_fails(self):
+        for name, cases in NEGATIVE.items():
+            for source, target in cases:
+                with self.subTest(filename=name, mutation=source):
+                    self.assertIn(source, SAMPLES[name])
+                    self.assertTrue(self.problems(name, SAMPLES[name].replace(source, target)))
+
+    def test_after_refresh_must_show_an_actual_increase(self):
+        from lab10_evidence import CounterEvidence
+        first = "task4_counter_first_visit.png"
+        after = "task4_counter_after_refresh.png"
+        evaluate = CounterEvidence(grader.evidence_problems)
+        def seen(filename, value):
+            original = 1 if filename == first else 3
+            return evaluate(CHECKS[filename], SAMPLES[filename].replace(
+                f"page {original} times", f"page {value} times"), USER)
+        self.assertEqual(seen(first, 7), [])
+        self.assertTrue(seen(after, 7))
+        self.assertTrue(seen(after, 6))
+        self.assertEqual(seen(after, 8), [])
+        # Missing first evidence doesn't cost a second mark if the refresh
+        # screenshot independently shows more than one count.
+        self.assertEqual(CounterEvidence(grader.evidence_problems)(
+            CHECKS[after], SAMPLES[after], USER), [])
+        self.assertTrue(CounterEvidence(grader.evidence_problems)(
+            CHECKS[after], SAMPLES[after].replace("page 3 times", "page 1 times"), USER))
+
+
+NEGATIVE = {
+    "task1_compose_yaml.png": [("9000:80", "9001:80"), ("sleep", "exit"), ("ubuntu:latest", "debian:latest")],
+    "task1_compose_ps.png": [("9000->80", "9000->81"), ("Up 2 seconds", "Exited (0)")],
+    "task1_nginx_curl.png": [("curl http://nginx_container", "curl http://another-host"),
+                             ("Welcome to nginx!", "404 Not Found")],
+    "task1_nginx_ping.png": [("icmp_seq=1", "Destination Host Unreachable")],
+    "task1_nginx_webpage.png": [(":9000", ":9001")],
+    "task2_compose_ps.png": [("8000->5000", "8000->5001"), ("task2-web-1", "task4-web-1")],
+    "task2_flask_webpage.png": [("Flask inside Docker", "Flask updated with Compose Watch!"), (":8000", ":8001")],
+    "task2_compose_down.png": [("task2-web-1 Removed", "task2-web-1 Removing")],
+    "task3_compose_watch.png": [("Detected change in '/code/app.py', reloading", "Debugger active"),
+                                 ("/code/app.py", "/code/other.py")],
+    "task3_flask_updated_page.png": [("Flask updated with Compose Watch", "Flask inside Docker")],
+    "task4_compose_ps.png": [
+        ("Up 8 seconds   6379/tcp", "Exited (0) 6379/tcp"),
+        ("0.0.0.0:8000->5000/tcp, [::]:8000->5000/tcp",
+         'task4-db-1 postgres "p" db 12 sec ago Up 8 seconds 0.0.0.0:8000->5000/tcp'),
+    ],
+    "task4_counter_first_visit.png": [("page 1 times", "page 0 times")],
+    "task4_counter_after_refresh.png": [("page 3 times", "counter disabled")],
+    "task4_compose_down.png": [("task4-redis-1 Removed", "task4-redis-1 Running")],
+    "task5_compose_files.png": [
+        ("cat infra.yaml", "cat unrelated.yaml"), ("- infra.yaml", "- different.yaml"),
+        ("image: redis:alpine", "image: postgres:latest"), ("- redis", "- db"),
+    ],
+    "task5_counter_page.png": [("page 3 times", "page 1 times"), (":8000", ":9000")],
+    "task5_compose_down.png": [("task5-web-1", "task4-web-1")],
+    "task6_compose_ps.png": [("80->80", "80->8080"), ("task6-db-1", "task6-other-1")],
+    "task6_wordpress_dashboard.png": [("/wp-admin/", "/wp-login.php"), ("Dashboard", "Log in"),
+                                       ("192.0.2.24/wp-admin", "192.0.2.24:8000/wp-admin")],
+    "task6_compose_down_volumes.png": [("compose down -v", "compose down"),
+                                        ("task6_wp_data Removed", "task6_wp_data Removing")],
+    "task7_mongo_express_webpage.png": [("Databases\nCreate Database", "Login required"), (":8080", ":8081")],
+    "task7_profile_webpage.png": [("User profile", "Internal Server Error")],
+    "task7_compose_ps.png": [("8080->8081", "8081->8081"), ("27017->27017", "27018->27017")],
+    "task7_compose_logs.png": [
+        ("app listening on port 3000!\nmongo-express | Mongo Express server listening at http://0.0.0.0:8081",
+         "failed to start"),
+    ],
+    "task7_compose_down_volumes.png": [("my-app Removed", "my-app Removing"),
+                                        ("nodejs-app-staging_mongo-data Removed", "nodejs-app-staging_mongo-data Removing")],
+}
+
+
+if __name__ == "__main__":
+    unittest.main()
