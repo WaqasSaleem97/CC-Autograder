@@ -7,6 +7,7 @@ import unittest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import evidence_grader as grader
+from lab10_evidence import CounterEvidence
 
 LAB = 10
 RUBRIC = grader.load_rubric(HERE / "criteria.json")
@@ -17,7 +18,7 @@ USER = "student-name"
 
 class CriteriaTests(unittest.TestCase):
     def problems(self, name, text, username=USER):
-        return grader.evidence_problems(CHECKS[name], text, username)
+        return CounterEvidence(grader.evidence_problems)(CHECKS[name], text, username)
 
     def test_every_published_file_has_a_passing_fixture_and_identity_check(self):
         self.assertEqual(len(CHECKS), 25)
@@ -37,7 +38,6 @@ class CriteriaTests(unittest.TestCase):
                     self.assertTrue(self.problems(name, SAMPLES[name].replace(source, target)))
 
     def test_after_refresh_must_show_an_actual_increase(self):
-        from lab10_evidence import CounterEvidence
         first = "task4_counter_first_visit.png"
         after = "task4_counter_after_refresh.png"
         evaluate = CounterEvidence(grader.evidence_problems)
@@ -55,6 +55,56 @@ class CriteriaTests(unittest.TestCase):
             CHECKS[after], SAMPLES[after], USER), [])
         self.assertTrue(CounterEvidence(grader.evidence_problems)(
             CHECKS[after], SAMPLES[after].replace("page 3 times", "page 1 times"), USER))
+
+    def test_cleanup_reads_noisy_checkmarks_and_keeps_all_removal_requirements(self):
+        name = "task6_compose_down_volumes.png"
+        text = (SAMPLES[name].replace("docker compose down -v", "decker conpose down —-volumes")
+                .replace("✔ Container", "JvContainer").replace("✔ Volume", "¥ Volume")
+                .replace("task6_wp_data", "task6 wp data").replace("task6_db_data", "task6_ db_ data"))
+        self.assertTrue(grader.evidence_problems(CHECKS[name], text, USER))
+        self.assertEqual(self.problems(name, text), [])
+        self.assertTrue(self.problems(name, text, "other-student"))
+        self.assertTrue(self.problems(name, text.replace("wp data Removed", "wp data Removing")))
+        self.assertTrue(self.problems(name, text.replace("task6 wp data", "task2 wp data")))
+        self.assertTrue(self.problems(name, text + "\nError response from daemon\n"))
+
+    def test_compose_ps_never_borrows_a_neighbor_rows_ports_on_recovery(self):
+        name = "task7_compose_ps.png"
+        text = SAMPLES[name].replace("\nmongo-express", "\n|mongo-express").replace("\nmy-app", "\nmy~-app")
+        self.assertTrue(grader.evidence_problems(CHECKS[name], text, USER))
+        self.assertEqual(self.problems(name, text), [])
+        self.assertTrue(self.problems(name, text.replace("8080->8081", "8081->8081")))
+        self.assertTrue(self.problems(name, text.replace(
+            "0.0.0.0:8080->8081/tcp",
+            '\nsidecar alpine "sleep infinity" sidecar 12 seconds ago Up 11 seconds 0.0.0.0:8080->8081/tcp',
+        )))
+
+    def test_compose_file_headers_dont_require_a_specific_editor(self):
+        name = "task5_compose_files.png"
+        text = (SAMPLES[name].replace("cat infra.yaml", "tail -n +1 *.yaml\n==> infra.yaml <==")
+                .replace("student-name@ubuntu:~$ cat compose.yaml", "==> compose.yaml <=="))
+        self.assertTrue(grader.evidence_problems(CHECKS[name], text, USER))
+        self.assertEqual(self.problems(name, text), [])
+        self.assertTrue(self.problems(name, text.replace("==> infra.yaml <==", "==> other.yaml <==")))
+        self.assertTrue(self.problems(name, text.replace("- infra.yaml", "- other.yaml")))
+
+    def test_mongodb_json_log_is_not_mistaken_for_a_shell_prompt(self):
+        name = "task7_compose_logs.png"
+        text = SAMPLES[name].replace("my-app  |", 'mongo | {"t":{"$date":"2000-01-01"},'
+                                     '"msg":"' + "x" * 490 + '"}\nmy-app  |')
+        self.assertTrue(grader.evidence_problems(CHECKS[name], text, USER))
+        self.assertEqual(self.problems(name, text), [])
+        self.assertTrue(self.problems(name, text.replace("on port 3000", "on port 3001")
+                                      .replace(":8081", ":8082")))
+        self.assertTrue(self.problems(name, text.replace("\nmy-app", "\nstudent-name@ubuntu:~$ ls\nmy-app")))
+
+    def test_browser_ip_ocr_punctuation_does_not_change_the_port(self):
+        name = "task7_mongo_express_webpage.png"
+        text = SAMPLES[name].replace("http://192.0.2.24", "A Notsecure 192.0,2.24")
+        self.assertTrue(grader.evidence_problems(CHECKS[name], text, USER))
+        self.assertEqual(self.problems(name, text), [])
+        self.assertTrue(self.problems(name, text.replace(":8080", ":8081")))
+        self.assertTrue(self.problems(name, text.replace(":8080", ":8080->8081/tcp")))
 
 
 NEGATIVE = {
