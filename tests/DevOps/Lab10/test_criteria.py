@@ -1,13 +1,16 @@
 """Offline rubric regression tests; no Docker or student code is run."""
 import json
+import os
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import evidence_grader as grader
-from lab10_evidence import CounterEvidence
+from lab10_evidence import CleanupImage, CounterEvidence, word_rows
 
 LAB = 10
 RUBRIC = grader.load_rubric(HERE / "criteria.json")
@@ -67,6 +70,53 @@ class CriteriaTests(unittest.TestCase):
         self.assertTrue(self.problems(name, text.replace("wp data Removed", "wp data Removing")))
         self.assertTrue(self.problems(name, text.replace("task6 wp data", "task2 wp data")))
         self.assertTrue(self.problems(name, text + "\nError response from daemon\n"))
+
+    def test_color_cleanup_reread_requires_complete_evidence_in_one_view(self):
+        name = "task7_compose_down_volumes.png"
+        example = SAMPLES[name]
+        without_status = example.replace(" Removed", "")
+        command, _, resources = example.partition("\n")
+
+        def grade(original, views):
+            item = CleanupImage(original, Path(name), "cleanup.txt")
+            with patch("lab10_evidence.cleanup_layouts", return_value=iter(views)), \
+                    patch.dict(os.environ, {"OCR_AUDIT_DIR": ""}):
+                return self.problems(name, item)
+
+        self.assertEqual(grade(without_status, [example]), [])
+        self.assertTrue(grade(without_status, [command, resources]))
+        self.assertTrue(grade(without_status, [example.replace("Student-Name", "other-student")]))
+        self.assertTrue(grade(without_status, [example.replace("my-app Removed", "my-app Stopping")]))
+        self.assertTrue(grade(without_status, [example.replace("--volumes", "")]))
+        self.assertTrue(grade(without_status + "\nError response from daemon\n", [example]))
+        with patch("lab10_evidence.cleanup_layouts") as optional:
+            self.assertEqual(self.problems(name, CleanupImage(example, Path(name), "cleanup.txt")), [])
+            optional.assert_not_called()
+
+    def test_status_words_are_aligned_to_the_correct_image_row(self):
+        header = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext"
+        words = [(10, 20, "Volume"), (70, 20, "task6_wp_data"),
+                 (10, 45, "Volume"), (70, 45, "task6_db_data"),
+                 (230, 20, "Removing"), (230, 46, "Removed"),
+                 (1020, 20, "Removed")]
+        data = header + "\n" + "\n".join(
+            f"5\t1\t1\t1\t1\t1\t{x}\t{y}\t45\t14\t91\t{word}" for x, y, word in words
+        )
+        self.assertEqual(word_rows(data).splitlines(), [
+            "Volume task6_wp_data Removing | Removed", "Volume task6_db_data Removed",
+        ])
+
+    def test_recovered_ocr_keeps_credentials_out_of_the_audit_file(self):
+        name = "task2_compose_down.png"
+        text = SAMPLES[name].replace(" Removed", "")
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.dict(os.environ, {"OCR_AUDIT_DIR": directory}), \
+                patch("lab10_evidence.cleanup_layouts", return_value=iter([
+                    SAMPLES[name] + "\npassword=sample-private-value\n",
+                ])):
+            item = CleanupImage(text, Path(name), "cleanup.txt")
+            self.assertEqual(self.problems(name, item), [])
+            self.assertIn("[REDACTED:", (Path(directory) / "cleanup.txt").read_text())
 
     def test_compose_ps_never_borrows_a_neighbor_rows_ports_on_recovery(self):
         name = "task7_compose_ps.png"

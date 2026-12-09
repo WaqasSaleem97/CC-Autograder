@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
 """Lab 10 evidence adapters; the shared file, identity and scoring rules still apply."""
+from dataclasses import dataclass
+from io import BytesIO
+import math
+import os
 from pathlib import Path
 import re
+import subprocess
 import sys
+
+from PIL import Image, ImageChops, ImageOps, ImageStat
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import evidence_grader as grader
+from ocr_screenshot import _dark_panel_bounds
 
 
 COMPOSE_COMMAND = re.compile(
@@ -40,6 +48,110 @@ BROWSER_IP = re.compile(
     r"(?=[ \t]*(?::[ \t]*[0-9]|/wp[-–—]admin\b))", re.I | re.M,
 )
 IDENTITY_PROBLEM = "registered GitHub username@ubuntu prompt not detected"
+CLEANUP_SUFFIXES = ("_compose_down.png", "_compose_down_volumes.png")
+REDACTED = "[REDACTED: OCR contained a visible credential. Inspect the image privately.]\n"
+
+
+@dataclass(frozen=True)
+class CleanupImage:
+    text: str
+    image: Path
+    audit_name: str
+
+
+def cleanup_ocr_reader(read):
+    def read_screenshot(image, destination):
+        text = read(image, destination)
+        if (destination.stem + ".png").endswith(CLEANUP_SUFFIXES):
+            return CleanupImage(text, image, destination.name)
+        return text
+    return read_screenshot
+
+
+def word_rows(tsv):
+    """Reconnect faint Compose status words to their actual image rows."""
+    words = []
+    for line in tsv.splitlines()[1:]:
+        fields = line.split("\t", 11)
+        if len(fields) != 12 or fields[0] != "5" or not fields[-1].strip():
+            continue
+        left, top, width, height = map(int, fields[6:10])
+        if height > 0 and float(fields[10]) >= 15:
+            words.append((top + height / 2, height, left, width, fields[-1]))
+
+    rows = []
+    for center, height, left, width, word in sorted(words):
+        if rows and abs(rows[-1][0] - center) <= 0.51 * min(height, rows[-1][1]):
+            rows[-1][2].append((left, width, word))
+        else:
+            rows.append((center, height, [(left, width, word)]))
+
+    result = []
+    for _, height, words in rows:
+        tokens = []
+        end = None
+        for left, width, word in sorted(words):
+            if end is not None and left - end > 22 * height:
+                # Keep distant panes/columns from supplying a missing status.
+                tokens.append("|")
+            tokens.append(word)
+            end = left + width
+        result.append(" ".join(tokens))
+    return "\n".join(result)
+
+
+def cleanup_layouts(path):
+    """Optional OCR for the colored progress in an otherwise rejected cleanup."""
+    try:
+        with Image.open(path) as opened:
+            source = ImageOps.exif_transpose(opened).convert("RGB")
+    except OSError:
+        return
+    bounds = _dark_panel_bounds(source)
+    if not bounds and ImageStat.Stat(source.convert("L")).mean[0] < 95:
+        bounds = [(0, 0, source.width, source.height)]
+
+    panels = []
+    for box in bounds[:2]:
+        panel = source.crop(box)
+        if panel.width * panel.height > 6_000_000:
+            panel.thumbnail((2400, 1500))
+        scale = min(3, max(1, math.ceil(2200 / panel.width)))
+        while scale > 1 and panel.width * panel.height * scale * scale > 8_000_000:
+            scale -= 1
+        if scale > 1:
+            panel = panel.resize((panel.width * scale, panel.height * scale), Image.Resampling.LANCZOS)
+        red, green, blue = panel.split()
+        # Luminance OCR can lose saturated green "Removed" on black.
+        panels.append(ImageChops.lighter(ImageChops.lighter(red, green), blue))
+
+    for psm in ("6", "11"):
+        for peak in panels:
+            if psm == "6":
+                threshold = max(55, min(120, round(ImageStat.Stat(peak).mean[0] + 35)))
+                contrast = peak.point(lambda value: 0 if value >= threshold else 255)
+            else:
+                contrast = ImageOps.autocontrast(ImageOps.invert(peak))
+            with BytesIO() as buffer:
+                ImageOps.expand(contrast, border=12, fill="white").save(buffer, format="PNG")
+                try:
+                    ocr = subprocess.run(
+                        ["tesseract", "stdin", "stdout", "--psm", psm, "--dpi", "300", "tsv"],
+                        input=buffer.getvalue(), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                        env={**os.environ, "OMP_THREAD_LIMIT": "1"}, timeout=10, check=False,
+                    )
+                except (OSError, subprocess.TimeoutExpired):
+                    continue  # A supplemental pass must not interrupt grading.
+            if not ocr.returncode:
+                yield word_rows(ocr.stdout.decode("utf-8", errors="replace"))
+
+
+def save_cleanup_audit(read, recovered):
+    directory = os.environ.get("OCR_AUDIT_DIR", "").strip()
+    if directory:
+        output = Path(directory) / read.audit_name
+        text = read.text + "\n\n" + recovered
+        output.write_text(REDACTED if grader.credential_visible(text) else text, encoding="utf-8")
 
 
 def normalize_removed_row(match):
@@ -63,7 +175,7 @@ def normalize_removed_row(match):
 def normalize_ocr(filename, text):
     """Repair common OCR layout glitches without supplying missing evidence."""
     ps_check = filename.endswith("_compose_ps.png")
-    cleanup_check = filename.endswith(("_compose_down.png", "_compose_down_volumes.png"))
+    cleanup_check = filename.endswith(CLEANUP_SUFFIXES)
     if ps_check or cleanup_check or filename == "task7_compose_logs.png":
         text = COMPOSE_COMMAND.sub(
             lambda m: m[1].replace("§", "$").replace("¢", "$") + "docker compose", text,
@@ -130,7 +242,7 @@ class CounterEvidence:
         self.check = evidence_problems
         self.first_counts = set()
 
-    def __call__(self, criterion, text, username):
+    def _problems(self, criterion, text, username):
         problems = self.check(criterion, text, username)
         name = criterion["filename"]
         if (problems and IDENTITY_PROBLEM not in problems
@@ -139,7 +251,23 @@ class CounterEvidence:
             if (normalized != text and not self.check(criterion, normalized, username)
                     and (not name.endswith("_compose_ps.png")
                          or same_row_ps_evidence(criterion, normalized, problems))):
-                problems = []
+                return []
+        return problems
+
+    def __call__(self, criterion, evidence, username):
+        read = evidence if isinstance(evidence, CleanupImage) else None
+        text = read.text if read else evidence
+        problems = self._problems(criterion, text, username)
+        name = criterion["filename"]
+        if read and problems and (
+            problems == ["unreadable OCR"] or all(problem.endswith(" not detected") for problem in problems)
+        ):
+            for layout in cleanup_layouts(read.image):
+                # Use only an independently passing terminal pane. Don't
+                # combine a command or status from separate OCR views.
+                if not self._problems(criterion, layout, username):
+                    save_cleanup_audit(read, layout)
+                    return []
         if name not in ("task4_counter_first_visit.png", "task4_counter_after_refresh.png"):
             return problems
         if name == "task4_counter_first_visit.png":
@@ -159,5 +287,6 @@ class CounterEvidence:
 
 if __name__ == "__main__":
     grader.evidence_problems = CounterEvidence(grader.evidence_problems)
+    grader.run_ocr = cleanup_ocr_reader(grader.run_ocr)
     sys.argv.insert(1, str(HERE / "criteria.json"))
     raise SystemExit(grader.main())
