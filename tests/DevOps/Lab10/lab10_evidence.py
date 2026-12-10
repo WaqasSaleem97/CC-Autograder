@@ -42,6 +42,26 @@ COMMAND_BOUNDARY = re.compile(
     r"^[ \t]*(?:[^\r\n]{0,155}?[$#%][ \t]*\S|(?:docker(?:-compose)?|cat|echo|ls)[ \t]+)",
     re.I,
 )
+# Keep transcript boundaries tied to an actual prompt or a bare command.
+# Structured service logs can contain "$date", "#" or "%" as input data.
+TRANSCRIPT_BOUNDARY = re.compile(
+    r"^[ \t]*(?:(?:[a-zA-Z0-9_.-]+@[a-zA-Z0-9_.-]+[ \t]*:[^\r\n]{0,115}?"
+    r"|[~/][^\r\n]{0,115}?)[#$%§¢]|[#$%§¢](?=[ \t]|$)"
+    r"|(?:sudo[ \t]+)?(?:docker(?:-compose)?|curl|cat|echo|printf|cd|ls|exit|hostname|whoami)(?=[ \t]|$))",
+)
+CURL_HTML = re.compile(
+    r"^[ \t]*(?:<[ \t]*(?:title|h1)[ \t]*>[ \t]*Welcome[ \t]+to[ \t]+nginx\b"
+    r"|(?:<[a-z][a-z0-9]{0,7}[ \t]*)?Welcome[ \t]+to[ \t]+nginx[!.]?[ \t]*</(?:title|h1)[ \t]*>)",
+    re.I,
+)
+CURL_ERROR = re.compile(r"^[ \t]*curl:[ \t]*\([0-9]+\)", re.I)
+APP_STARTUP = re.compile(
+    r"^[ \t]*(?:[a-z0-9_.-]*[ \t]*\|[ \t]*)?"
+    r"(?:app[ \t]+listening[ \t]+on[ \t]+port[ \t]+3[0o@©]{3}\b"
+    r"|Mongo[ \t-]+Express[ \t]+server[ \t]+listening[ \t]+at[ \t]+http[ \t]*:[ \t]*/[ \t]*/"
+    r"[a-z0-9.@©:\[\]-]+[ \t]*:[ \t]*8[0o@©]81\b)",
+    re.I,
+)
 BROWSER_IP = re.compile(
     r"^([^\r\n]{0,65}(?:\bnot[ \t]*secure|https?://)[ \t]*)"
     r"(?<![\w.])([0-9]{1,3}(?:[ \t]*[.,][ \t]*[0-9]{1,3}){3})"
@@ -52,6 +72,11 @@ CLEANUP_SUFFIXES = ("_compose_down.png", "_compose_down_volumes.png")
 TERMINAL_REREAD_SUFFIXES = (*CLEANUP_SUFFIXES, "_compose_ps.png")
 TERMINAL_REREAD_NAMES = {
     "task1_nginx_curl.png", "task1_nginx_ping.png", "task5_compose_files.png", "task7_compose_logs.png",
+}
+BROWSER_PROMPT_REREAD_NAMES = {
+    "task1_nginx_webpage.png", "task2_flask_webpage.png", "task3_flask_updated_page.png",
+    "task5_counter_page.png", "task6_wordpress_dashboard.png", "task7_mongo_express_webpage.png",
+    "task7_profile_webpage.png",
 }
 REDACTED = "[REDACTED: OCR contained a visible credential. Inspect the image privately.]\n"
 
@@ -67,7 +92,8 @@ def terminal_ocr_reader(read):
     def read_screenshot(image, destination):
         text = read(image, destination)
         filename = destination.stem + ".png"
-        if filename.endswith(TERMINAL_REREAD_SUFFIXES) or filename in TERMINAL_REREAD_NAMES:
+        if (filename.endswith(TERMINAL_REREAD_SUFFIXES) or filename in TERMINAL_REREAD_NAMES
+                or filename in BROWSER_PROMPT_REREAD_NAMES):
             return TerminalImage(text, image, destination.name)
         return text
     return read_screenshot
@@ -157,6 +183,52 @@ def save_terminal_audit(read, recovered):
         output = Path(directory) / read.audit_name
         text = read.text + "\n\n" + recovered
         output.write_text(REDACTED if grader.credential_visible(text) else text, encoding="utf-8")
+
+
+def visible_shell_prompt(username, text):
+    """Find the actual registered account, not similar or nearby words."""
+    match = re.search(
+        rf"^[ \t]*{re.escape(username)}[ \t]*@[ \t]*ubuntu[ \t]*:"
+        r"[ \t]*(?:[~/][^\r\n]{0,110}?)?[ \t]*[$#](?=[ \t]|$)",
+        text, re.I | re.M,
+    )
+    return match.group(0).strip() if match else ""
+
+
+def command_output(criterion, text):
+    """View blocks after the exact required command, up to the next prompt."""
+    command = re.compile(criterion["required"][0]["pattern"], re.I)
+    active, block = False, []
+    for line in text.splitlines():
+        if command.search(line):
+            if block:
+                yield block
+            active, block = True, []
+        elif active and (TRANSCRIPT_BOUNDARY.search(line) or len(block) >= 180):
+            if block:
+                yield block
+            active, block = False, []
+        elif active:
+            block.append(line)
+    if block:
+        yield block
+
+
+def recognizable_transcript(criterion, text):
+    """Recover concrete output misread as markup or interrupted by log JSON."""
+    name = criterion["filename"]
+    if len(criterion["required"]) != 2:
+        return False
+    if name == "task1_nginx_curl.png":
+        return any(
+            any(CURL_HTML.search(row) for row in block) and not any(CURL_ERROR.search(row) for row in block)
+            for block in command_output(criterion, text)
+        )
+    if name == "task7_compose_logs.png":
+        # In some screenshots OCR reads the first dash of --tail as a tilde.
+        text = re.sub(r"(?im)^(.*\bdocker(?:[ \t]+|-)compose[ \t]+logs[ \t]+)~-(?=tail\b)", r"\1--", text)
+        return any(any(APP_STARTUP.search(row) for row in block) for block in command_output(criterion, text))
+    return False
 
 
 def normalize_removed_row(match):
@@ -260,6 +332,8 @@ class CounterEvidence:
                     and (not name.endswith("_compose_ps.png")
                          or same_row_ps_evidence(criterion, normalized, problems))):
                 return []
+            if recognizable_transcript(criterion, normalized):
+                return []
         return problems
 
     def __call__(self, criterion, evidence, username):
@@ -267,6 +341,16 @@ class CounterEvidence:
         text = read.text if read else evidence
         problems = self._problems(criterion, text, username)
         name = criterion["filename"]
+        if read and name in BROWSER_PROMPT_REREAD_NAMES:
+            # The full image must already prove the page and its address.
+            # Use a terminal reread only to verify the exact missing prompt.
+            if problems == [IDENTITY_PROBLEM]:
+                for layout in terminal_layouts(read.image):
+                    prompt = visible_shell_prompt(username, layout)
+                    if prompt:
+                        save_terminal_audit(read, prompt)
+                        return []
+            return problems
         if read and problems and (
             problems == ["unreadable OCR"] or all(problem.endswith(" not detected") for problem in problems)
         ):

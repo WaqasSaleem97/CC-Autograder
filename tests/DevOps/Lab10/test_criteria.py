@@ -147,6 +147,47 @@ class CriteriaTests(unittest.TestCase):
         self.assertTrue(self.problems(name, text.replace("Email: demo@example.test", "Updated profile")))
         self.assertTrue(self.problems(name, text.replace(":3000", ":3001")))
 
+    def test_browser_reread_requires_exact_prompt_and_separately_verified_page(self):
+        name = "task7_mongo_express_webpage.png"
+        body = SAMPLES[name].replace("Student-Name@ubuntu:~$ docker compose ps\n", "")
+        reader = terminal_ocr_reader(lambda *_: body)
+        item = reader(Path(name), Path(name).with_suffix(".txt"))
+        self.assertIsInstance(item, TerminalImage)
+        self.assertTrue(self.problems(name, body))
+        with patch.dict(os.environ, {"OCR_AUDIT_DIR": ""}), \
+                patch("lab10_evidence.terminal_layouts", return_value=iter(["STUDENT-NAME@ubuntu:~/DevOps$ ls"])):
+            self.assertEqual(self.problems(name, item), [])
+        for wrong in ("student-name-other@ubuntu:~$ ls", "student-name@wrong-host:~$ ls",
+                      "echo student-name@ubuntu:~$ test", "student-name\nubuntu\n"):
+            with patch("lab10_evidence.terminal_layouts", return_value=iter([wrong])):
+                self.assertTrue(self.problems(name, item))
+        with patch("lab10_evidence.terminal_layouts") as reread:
+            bad_port = TerminalImage(body.replace(":8080", ":8081"), Path(name), "unused.txt")
+            self.assertTrue(self.problems(name, bad_port))
+            reread.assert_not_called()
+
+    def test_curl_html_recovery_stays_with_its_command(self):
+        name = "task1_nginx_curl.png"
+        text = "\n".join(line.replace("<title>", "<titles") for line in SAMPLES[name].splitlines()
+                         if not line.startswith("<h1>"))
+        self.assertTrue(grader.evidence_problems(CHECKS[name], text, USER))
+        self.assertEqual(self.problems(name, text), [])
+        self.assertTrue(self.problems(name, text.replace("<titles", "Student-Name@ubuntu:~$ cat index.html\n<titles")))
+        self.assertTrue(self.problems(name, text.replace("http://nginx_container", "http://some-other-server")))
+        self.assertTrue(self.problems(name, text.replace("<!DOCTYPE html>", "curl: (6) Could not resolve host")))
+
+    def test_long_logs_still_need_a_command_and_the_expected_startup_output(self):
+        name = "task7_compose_logs.png"
+        command = SAMPLES[name].splitlines()[0] + " ~-tail=10"
+        record = 'mongo | {"t":{"$date":"2000-01-01"}, "msg":"' + "x" * 490 + '"}'
+        text = "\n".join([command, *([record] * 64),
+                          "my-app | app listening on port 3000!"])
+        self.assertTrue(grader.evidence_problems(CHECKS[name], text, USER))
+        self.assertEqual(self.problems(name, text), [])
+        self.assertTrue(self.problems(name, text.replace("port 3000!", "port 3001!")))
+        self.assertTrue(self.problems(name, text.replace("docker compose logs", "docker compose ps")))
+        self.assertTrue(self.problems(name, text.replace("\nmy-app", "\nStudent-Name@ubuntu:~$ ls\nmy-app")))
+
     def test_compose_ps_never_borrows_a_neighbor_rows_ports_on_recovery(self):
         name = "task7_compose_ps.png"
         text = SAMPLES[name].replace("\nmongo-express", "\n|mongo-express").replace("\nmy-app", "\nmy~-app")
