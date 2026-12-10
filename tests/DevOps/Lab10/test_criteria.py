@@ -10,7 +10,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import evidence_grader as grader
-from lab10_evidence import CleanupImage, CounterEvidence, word_rows
+from lab10_evidence import CounterEvidence, TerminalImage, terminal_ocr_reader, word_rows
 
 LAB = 10
 RUBRIC = grader.load_rubric(HERE / "criteria.json")
@@ -78,8 +78,8 @@ class CriteriaTests(unittest.TestCase):
         command, _, resources = example.partition("\n")
 
         def grade(original, views):
-            item = CleanupImage(original, Path(name), "cleanup.txt")
-            with patch("lab10_evidence.cleanup_layouts", return_value=iter(views)), \
+            item = TerminalImage(original, Path(name), "cleanup.txt")
+            with patch("lab10_evidence.terminal_layouts", return_value=iter(views)), \
                     patch.dict(os.environ, {"OCR_AUDIT_DIR": ""}):
                 return self.problems(name, item)
 
@@ -89,8 +89,8 @@ class CriteriaTests(unittest.TestCase):
         self.assertTrue(grade(without_status, [example.replace("my-app Removed", "my-app Stopping")]))
         self.assertTrue(grade(without_status, [example.replace("--volumes", "")]))
         self.assertTrue(grade(without_status + "\nError response from daemon\n", [example]))
-        with patch("lab10_evidence.cleanup_layouts") as optional:
-            self.assertEqual(self.problems(name, CleanupImage(example, Path(name), "cleanup.txt")), [])
+        with patch("lab10_evidence.terminal_layouts") as optional:
+            self.assertEqual(self.problems(name, TerminalImage(example, Path(name), "cleanup.txt")), [])
             optional.assert_not_called()
 
     def test_status_words_are_aligned_to_the_correct_image_row(self):
@@ -111,12 +111,41 @@ class CriteriaTests(unittest.TestCase):
         text = SAMPLES[name].replace(" Removed", "")
         with tempfile.TemporaryDirectory() as directory, \
                 patch.dict(os.environ, {"OCR_AUDIT_DIR": directory}), \
-                patch("lab10_evidence.cleanup_layouts", return_value=iter([
+                patch("lab10_evidence.terminal_layouts", return_value=iter([
                     SAMPLES[name] + "\npassword=sample-private-value\n",
                 ])):
-            item = CleanupImage(text, Path(name), "cleanup.txt")
+            item = TerminalImage(text, Path(name), "cleanup.txt")
             self.assertEqual(self.problems(name, item), [])
             self.assertIn("[REDACTED:", (Path(directory) / "cleanup.txt").read_text())
+
+    def test_terminal_reread_can_recover_compose_ps_without_borrowing_ports(self):
+        name = "task4_compose_ps.png"
+        current = SAMPLES[name].replace("Up 8 seconds\n0.0.0.0:", "Up 8 seconds 0.0.0.0:")
+        original = current.replace("8000->5000/tcp", "8001->5000/tcp")
+        reader = terminal_ocr_reader(lambda *_: original)
+        image = reader(Path(name), Path(name).with_suffix(".txt"))
+        self.assertIsInstance(image, TerminalImage)
+        self.assertEqual(reader(Path(name), Path("task4_counter_first_visit.txt")), original)
+        with patch.dict(os.environ, {"OCR_AUDIT_DIR": ""}), \
+                patch("lab10_evidence.terminal_layouts", return_value=iter([current])):
+            self.assertEqual(self.problems(name, image), [])
+        other_row = current.replace("0.0.0.0:8000", '\nsidecar alpine "health" sidecar 7 days ago Up 7 days 0.0.0.0:8000')
+        with patch("lab10_evidence.terminal_layouts", return_value=iter([other_row])):
+            self.assertTrue(self.problems(name, image))
+
+    def test_compose_yaml_preserves_required_list_values_when_dash_is_misread(self):
+        name = "task5_compose_files.png"
+        text = SAMPLES[name].replace('- "8000:5000"', '—- "8000:5000"')
+        self.assertTrue(grader.evidence_problems(CHECKS[name], text, USER))
+        self.assertEqual(self.problems(name, text), [])
+        self.assertTrue(self.problems(name, text.replace("8000:5000", "8001:5000")))
+
+    def test_profile_with_name_and_email_does_not_require_interests(self):
+        name = "task7_profile_webpage.png"
+        text = SAMPLES[name].replace("Interests: coding\n", "")
+        self.assertEqual(self.problems(name, text), [])
+        self.assertTrue(self.problems(name, text.replace("Email: demo@example.test", "Updated profile")))
+        self.assertTrue(self.problems(name, text.replace(":3000", ":3001")))
 
     def test_compose_ps_never_borrows_a_neighbor_rows_ports_on_recovery(self):
         name = "task7_compose_ps.png"

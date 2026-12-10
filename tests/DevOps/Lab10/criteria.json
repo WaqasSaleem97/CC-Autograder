@@ -417,7 +417,7 @@
         },
         {
           "label": "Visible profile fields",
-          "pattern": "\\b(?:Interests|Name\\s*:[\\s\\S]{0,240}Email\\s*:)\\b"
+          "pattern": "(?:\\bInterests\\b|\\bName\\s*:[\\s\\S]{0,240}\\bEmail\\s*:)"
         }
       ]
     },

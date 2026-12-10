@@ -49,27 +49,32 @@ BROWSER_IP = re.compile(
 )
 IDENTITY_PROBLEM = "registered GitHub username@ubuntu prompt not detected"
 CLEANUP_SUFFIXES = ("_compose_down.png", "_compose_down_volumes.png")
+TERMINAL_REREAD_SUFFIXES = (*CLEANUP_SUFFIXES, "_compose_ps.png")
+TERMINAL_REREAD_NAMES = {
+    "task1_nginx_curl.png", "task1_nginx_ping.png", "task5_compose_files.png", "task7_compose_logs.png",
+}
 REDACTED = "[REDACTED: OCR contained a visible credential. Inspect the image privately.]\n"
 
 
 @dataclass(frozen=True)
-class CleanupImage:
+class TerminalImage:
     text: str
     image: Path
     audit_name: str
 
 
-def cleanup_ocr_reader(read):
+def terminal_ocr_reader(read):
     def read_screenshot(image, destination):
         text = read(image, destination)
-        if (destination.stem + ".png").endswith(CLEANUP_SUFFIXES):
-            return CleanupImage(text, image, destination.name)
+        filename = destination.stem + ".png"
+        if filename.endswith(TERMINAL_REREAD_SUFFIXES) or filename in TERMINAL_REREAD_NAMES:
+            return TerminalImage(text, image, destination.name)
         return text
     return read_screenshot
 
 
 def word_rows(tsv):
-    """Reconnect faint Compose status words to their actual image rows."""
+    """Keep terminal tokens on their physical rows when OCR splits columns."""
     words = []
     for line in tsv.splitlines()[1:]:
         fields = line.split("\t", 11)
@@ -100,8 +105,8 @@ def word_rows(tsv):
     return "\n".join(result)
 
 
-def cleanup_layouts(path):
-    """Optional OCR for the colored progress in an otherwise rejected cleanup."""
+def terminal_layouts(path):
+    """Reread a dark terminal pane with foreground color and row positions."""
     try:
         with Image.open(path) as opened:
             source = ImageOps.exif_transpose(opened).convert("RGB")
@@ -122,7 +127,7 @@ def cleanup_layouts(path):
         if scale > 1:
             panel = panel.resize((panel.width * scale, panel.height * scale), Image.Resampling.LANCZOS)
         red, green, blue = panel.split()
-        # Luminance OCR can lose saturated green "Removed" on black.
+        # Luminance OCR can lose colored terminal output on black.
         panels.append(ImageChops.lighter(ImageChops.lighter(red, green), blue))
 
     for psm in ("6", "11"):
@@ -146,7 +151,7 @@ def cleanup_layouts(path):
                 yield word_rows(ocr.stdout.decode("utf-8", errors="replace"))
 
 
-def save_cleanup_audit(read, recovered):
+def save_terminal_audit(read, recovered):
     directory = os.environ.get("OCR_AUDIT_DIR", "").strip()
     if directory:
         output = Path(directory) / read.audit_name
@@ -202,6 +207,9 @@ def normalize_ocr(filename, text):
             "", text, flags=re.I | re.M,
         )
     if filename in ("task1_compose_yaml.png", "task5_compose_files.png"):
+        # A YAML list's ASCII dash is sometimes read as an em dash or two
+        # hyphens. Leave values and valid YAML document separators unchanged.
+        text = re.sub(r"^([ \t]*(?:\d+[ \t|:]+)?)(?:[–—]-?|--)(?=[ \t]+)", r"\1-", text, flags=re.M)
         text = re.sub(
             r"^([ \t]*(?:\d+[ \t|:]+)?)(container|depends)[ _\t]+(name|on)(?=[ \t]*:)",
             r"\1\2_\3", text, flags=re.I | re.M,
@@ -215,11 +223,11 @@ def normalize_ocr(filename, text):
     return text
 
 
-def same_row_ps_evidence(criterion, text, problems):
-    """A recovered ps check must show each missed service's own status/ports."""
+def same_row_ps_evidence(criterion, text, problems=None):
+    """Require each missed (or all) service statuses and ports on its own row."""
     command, *services = criterion["required"]
     missed = {rule["label"]: rule["pattern"] for rule in services
-              if rule["label"] + " not detected" in problems}
+              if problems is None or rule["label"] + " not detected" in problems}
     if not missed:
         return True
     candidates = []
@@ -255,18 +263,22 @@ class CounterEvidence:
         return problems
 
     def __call__(self, criterion, evidence, username):
-        read = evidence if isinstance(evidence, CleanupImage) else None
+        read = evidence if isinstance(evidence, TerminalImage) else None
         text = read.text if read else evidence
         problems = self._problems(criterion, text, username)
         name = criterion["filename"]
         if read and problems and (
             problems == ["unreadable OCR"] or all(problem.endswith(" not detected") for problem in problems)
         ):
-            for layout in cleanup_layouts(read.image):
+            for layout in terminal_layouts(read.image):
                 # Use only an independently passing terminal pane. Don't
                 # combine a command or status from separate OCR views.
                 if not self._problems(criterion, layout, username):
-                    save_cleanup_audit(read, layout)
+                    if name.endswith("_compose_ps.png") and not same_row_ps_evidence(
+                        criterion, normalize_ocr(name, layout),
+                    ):
+                        continue
+                    save_terminal_audit(read, layout)
                     return []
         if name not in ("task4_counter_first_visit.png", "task4_counter_after_refresh.png"):
             return problems
@@ -287,6 +299,6 @@ class CounterEvidence:
 
 if __name__ == "__main__":
     grader.evidence_problems = CounterEvidence(grader.evidence_problems)
-    grader.run_ocr = cleanup_ocr_reader(grader.run_ocr)
+    grader.run_ocr = terminal_ocr_reader(grader.run_ocr)
     sys.argv.insert(1, str(HERE / "criteria.json"))
     raise SystemExit(grader.main())
