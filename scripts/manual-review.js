@@ -17,6 +17,29 @@ export function resultKey(value = {}) {
   ).trim();
 }
 
+export function deduplicateScreenshotRecords(records) {
+  const unique = [];
+  const positions = new Map();
+  const inScreenshotFolder = (record) => /^screenshots\//i.test(record.submittedPath || "");
+  for (const record of records) {
+    if (!record.source || !record.enrollmentId || !record.criterionId || !record.hash) {
+      unique.push(record);
+      continue;
+    }
+    const key = JSON.stringify([record.enrollmentId, record.criterionId, record.hash]);
+    if (!positions.has(key)) {
+      positions.set(key, unique.length);
+      unique.push(record);
+      continue;
+    }
+    const index = positions.get(key);
+    if (inScreenshotFolder(record) && !inScreenshotFolder(unique[index])) {
+      unique[index] = record;
+    }
+  }
+  return unique;
+}
+
 export function isCleanFullCreditReference(record = {}) {
   const automatic = Number(record.automaticPoints);
   const maximum = Number(record.maxPoints);

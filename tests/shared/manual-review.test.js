@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyReviewDecisions, buildReferenceCriteria, invalidReferenceReviewItems, isCleanFullCreditReference, reviewedFeedback } from "../../scripts/manual-review.js";
+import { applyReviewDecisions, buildReferenceCriteria, deduplicateScreenshotRecords, invalidReferenceReviewItems, isCleanFullCreditReference, reviewedFeedback } from "../../scripts/manual-review.js";
 
 const baseResult = {
   enrollment_id: "test-student__cc",
@@ -60,6 +60,26 @@ test("structured grading recomputes from the exact non-image base", () => {
     automatic_points: 0, max_points: 0.75, decision: "valid"
   }]);
   assert.equal(reviewed.obtained, 7.42);
+});
+
+test("exact screenshot copies collapse only within the same enrollment and criterion", () => {
+  const screenshot = {
+    enrollmentId: "student-01__cc",
+    criterionId: "question-2",
+    hash: "a".repeat(64),
+    source: "/tmp/Lab2/evidence.png",
+    submittedPath: "evidence.png"
+  };
+  const official = { ...screenshot, source: "/tmp/Lab2/screenshots/evidence.png", submittedPath: "screenshots/evidence.png" };
+  const otherStudent = { ...screenshot, enrollmentId: "student-02__cc" };
+  const otherCriterion = { ...screenshot, criterionId: "question-3" };
+  const otherBytes = { ...screenshot, hash: "b".repeat(64) };
+  const missing = { ...screenshot, source: null, hash: "" };
+  assert.deepEqual(
+    deduplicateScreenshotRecords([screenshot, otherStudent, official, otherCriterion, otherBytes, missing]),
+    [official, otherStudent, otherCriterion, otherBytes, missing]
+  );
+  assert.deepEqual(deduplicateScreenshotRecords([official, screenshot]), [official]);
 });
 
 test("every clean full-credit image becomes a selected reference candidate", () => {

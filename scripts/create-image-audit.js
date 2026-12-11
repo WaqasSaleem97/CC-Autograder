@@ -13,7 +13,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildReferenceCriteria } from "./manual-review.js";
+import { buildReferenceCriteria, deduplicateScreenshotRecords } from "./manual-review.js";
 import { canonicalScreenshotName } from "./screenshot-normalization.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -203,7 +203,7 @@ function referenceImageUrl(expectedName) {
   }
 }
 
-const records = [];
+const collectedRecords = [];
 for (const result of results) {
   const username = String(result.github_username || "").trim();
   const registration = String(result.registration_number || "").trim();
@@ -231,7 +231,7 @@ for (const result of results) {
     const check = expected.get(canonical);
     const structured = structuredItems.get(canonical);
     if (check) matched.add(canonical);
-    records.push({
+    collectedRecords.push({
       registration,
       username,
       studentKey,
@@ -260,7 +260,7 @@ for (const result of results) {
 
   for (const check of checks) {
     if (matched.has(check.canonical) || check.status !== "Missing") continue;
-    records.push({
+    collectedRecords.push({
       registration,
       username,
       studentKey,
@@ -284,6 +284,9 @@ for (const result of results) {
   }
 }
 
+// Copies of the same screenshot produce the same IDs in both review outputs.
+// Collapse them before checking for reuse across students or criteria.
+const records = deduplicateScreenshotRecords(collectedRecords);
 const hashGroups = new Map();
 for (const record of records) {
   if (!record.hash) continue;
