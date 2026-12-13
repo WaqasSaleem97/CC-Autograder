@@ -428,8 +428,8 @@ BROWSER_CHECKS = {
 }
 TERMINAL_CHECKS = set(PREDICATES) - BROWSER_CHECKS - {"task2_registry_compose.png"}
 IDENTITY_FAILURE = "registered GitHub username@ubuntu prompt not detected"
-HUB_ORIGIN = r"(?<![\w./-])(?:https?://)?hub[.]docker[.]com(?=/|[ \t]|$)"
-PORT_ADDRESS = rf"(?<![\w./-])(?:https?://)?{HOST}:(?P<port>3000|8006|8080)(?![0-9]|[ \t]*->)(?=[/?#\s]|$)"
+HUB_ORIGIN = r"(?<![a-z0-9./-])(?:https?://)?hub[.]docker[.]com(?=/|[ \t]|$)"
+PORT_ADDRESS = rf"(?<![a-z0-9./-])(?:https?://)?{HOST}:(?P<port>3000|8006|8080)(?![0-9]|[ \t]*->)(?=[/?#\s]|$)"
 FINISHED_DIGEST = (
     r"^[ \t|]*1[.]0[ \t]*:[ \t]*digest[ \t]*:[ \t]*sha[ \t]*256[ \t]*:"
     r"[ \t]*(?P<digest>[a-z0-9@£€¢?][a-z0-9@£€¢? \t]{7,110})[ \t]+size[ \t]*:[ \t]*[1-9]\d*\b"
@@ -446,7 +446,7 @@ def repair_terminal_text(raw):
     text = normalize_ocr(raw)
     # Common prompt, subcommand, version and registry punctuation errors in
     # actual screenshots. Do not guess a different numeric version or port.
-    text = re.sub(r"(?mi)^([ \t]*)[{|>](?=[\w.-]+[@©])", r"\1", text)
+    text = re.sub(r"(?mi)^([ \t]*)[{}|>\[\]\"'*]+(?=[\w.-]+[@©])", r"\1", text)
     text = re.sub(r"(?<=\w)@@+(?=ubunt[ou]\b)", "@", text, flags=re.I)
     text = re.sub(r"(?mi)^(?P<prefix>[ \t]*[^\r\n$#%]{0,155}?"
                   r"(?:nodejs[- /]app[- ]stag\w*|ubunt[ou]:[^\r\n]{0,100}?))"
@@ -459,6 +459,9 @@ def repair_terminal_text(raw):
     text = re.sub(r"(?i)(my-app[ \t]*:[ \t]*1[.])[@o](?=$|[ \t\r\n])", r"\g<1>0", text)
     text = re.sub(r"(?mi)(^[ \t|]*1[.])[@o](?=[ \t]*:[ \t]*digest)", r"\g<1>0", text)
     text = re.sub(r"(?i)\b(index[.][ \t]*docker[.]io)/v[il]/", r"\1/v1/", text)
+    text = re.sub(r"(?mi)^([ \t]*Removing login credentials for)[ \t]*\n[ \t]*"
+                  rf"(?=(?:https?://)?{HUB_REGISTRY}\b|{HOST}:8007\b)", r"\1 ", text)
+    text = re.sub(rf"(?mi)(^Removing login credentials for (?:https?://)?{HUB_REGISTRY}/v1)[,;][ \t]*$", r"\1/", text)
     text = re.sub(r"(?i)\b(?:localhost|locallhost)[ \t]*:[ \t]*8[@o][@o]7\b", "localhost:8007", text)
     text = re.sub(r"(?i)\b(?:localhost|locallhost)(?=[ \t]*:[ \t]*8007\b)", "localhost", text)
     text = re.sub(r"(?mi)^([ \t]*)(?:[vVwW/✓✔√]{1,4})[ \t]*(?=(?:Image|Container|my-app)\b)", r"\1", text)
@@ -481,10 +484,18 @@ def browser_text(raw):
 
 
 def browser_address(screen, port):
-    for line in screen.splitlines():
+    lines = screen.splitlines()
+    for i, line in enumerate(lines):
         for m in re.finditer(PORT_ADDRESS, line, re.I):
-            if int(m["port"]) == port and port_prefix(line[:m.start()]):
+            if int(m["port"]) != port:
+                continue
+            prefix = line[:m.start()]
+            if port_prefix(prefix):
                 return True
+            # The address bar's "Not secure" label can occupy two rows.
+            if re.search(r"\bNot[ \t]+$", prefix, re.I) and i + 1 < len(lines):
+                if re.match(r"[ \t]*secure\b", lines[i + 1], re.I) and port_prefix(prefix + "secure "):
+                    return True
     return False
 
 
@@ -493,10 +504,14 @@ def port_prefix(prefix):
     # address. Do not treat a URL in a command, a container table or prose as one.
     if len(prefix) > 48 or has(r"[$#]", prefix):
         return False
-    return bool(re.fullmatch(
-        r"[^a-z0-9]{0,20}|(?:[^a-z0-9]{0,8}[ACGQ]{1,3}){0,5}[^a-z0-9]{0,8}"
-        r"(?:Not[ \t]*secure|Insecure)[ \t\\]*", prefix, re.I,
-    ))
+    if re.fullmatch(r"[^a-z0-9]{0,20}|[^a-z0-9]{0,15}(?:[AGCQ][ \t\\]+){1,5}", prefix, re.I):
+        return True
+    icons = r"(?:[^a-z0-9]{0,8}[ACGQO]{1,3}){0,5}[^a-z0-9]{0,8}"
+    if re.fullmatch(rf"{icons}(?:Not[ \t]*secure|Insecure)[ \t\\]*", prefix, re.I):
+        return True
+    # Chrome/Firefox toolbar icons sometimes OCR as G @®, € G, or Cc.
+    # Without a security label, a visible navigation glyph is required.
+    return bool(has(r"[<€©®@«‹>]", prefix) and re.fullmatch(icons, prefix, re.I))
 
 
 def browser_hub(screen):
@@ -509,13 +524,15 @@ def browser_hub(screen):
             # Chrome truncates the end; require the repo name on the page too.
             path = line[url.end():]
             full = re.match(rf"/(?:r|repository/docker|repositories?)/({NAMESPACE})/my-app(?=[/?#\s]|$)", path, re.I)
+            if full and full[1].casefold() not in PLACEHOLDERS:
+                return True
             clipped = re.match(
-                rf"/(?:r|repository/docker|repositories?)/({NAMESPACE})(?:/(?:m|my|my-|my-a|my-ap)?)?(?=[\s…|]|[.]{{3}}|$)",
-                path, re.I,
+                rf"/(?:r|repository/docker|repositories?)/({NAMESPACE})(?:/(?:m|my|my-|my-a|my-ap)?)?"
+                r"(?:[.…]{1,3})?(?=[\s|]|$)", path, re.I,
             )
-            breadcrumb = has(r"\bRepositories[ \t/>]+my-app\b", screen) or has(rf"\b{NAMESPACE}/my-app[ \t]+(?:Docker commands|Tags)\b", screen)
-            if (full and full[1].casefold() not in PLACEHOLDERS) or (
-                clipped and clipped[1].casefold() not in PLACEHOLDERS and breadcrumb
+            if clipped and clipped[1].casefold().rstrip(".") not in PLACEHOLDERS and (
+                has(r"\bRepositories[ \t/>]+my-app\b", screen)
+                or has(rf"\b{re.escape(clipped[1].rstrip('.'))}/my-app\b", screen)
             ):
                 return True
     return False
@@ -524,7 +541,7 @@ def browser_hub(screen):
 def browser_tag(screen):
     # OCR sometimes attaches the tag to a status dot. Require a tag printed as
     # a UI value; neither a repository URL nor a terminal digest alone counts.
-    return any(has(r"(?:^[ \t|@©●•+<>vV\\/\[\]iIeE]*|[ \t|]+)1[.]0"
+    return any(has(r"(?:^[ \t|@©®●•+<>vV\\/\[\]iIeE]*|[ \t|]+)1[.]0"
                    r"(?=[ \t]*(?:$|(?:[A-Za-z]{1,2}[ \t]+)?Image\b|sha256\b|"
                    r"\d+[ \t]+(?:day|minute|second|hour)))", line)
                and not has(r"1[.]0[ \t]*:[ \t]*digest", line)
@@ -542,9 +559,14 @@ def browser_checks(filename, raw, layout):
         )
     if filename == "task2_profile_webpage.png":
         return browser_address(combined_screen, 3000) and has(r"\bUser[ \t\n]+Profile\b", combined_screen)
+    component_tag = (
+        has(r"^[ \t|]*Version[ \t]+1[.]0[ \t]*$", combined_screen)
+        and has(r"^[ \t|]*Component[ \t]+my-app[ \t]*$", combined_screen)
+        and has(r"\bBrowse\b", combined_screen)
+    )
     return browser_address(combined_screen, 8006) and all(
         has(p, combined_screen) for p in (r"\bdocker-hosted\b", r"\bmy-app\b", r"\b(?:tags?|[BE]tags)\b")
-    ) and browser_tag(combined_screen)
+    ) and (browser_tag(combined_screen) or component_tag)
 
 
 def digest_proven(output):
@@ -624,8 +646,27 @@ def logout_proven(evidence):
     return False
 
 
+def compose_table_text(raw):
+    text = repair_terminal_text(raw)
+    # Only repair letter/zero lookalikes inside Docker's published-port
+    # pairs. Never turn a different numeric port into the requested one.
+    def port_pair(match):
+        left, right = (m.casefold().translate(str.maketrans({"@": "0", "o": "0"})) for m in match.groups())
+        return left + "->" + right if (left, right) in {("3000", "3000"), ("8080", "8081")} else match[0]
+
+    text = re.sub(r"(?<![\w@])([38][0-9@o]{3})[ \t]*->[ \t]*([38][0-9@o]{3})(?=/|,|[ \t\r\n]|$)",
+                  port_pair, text, flags=re.I)
+    text = re.sub(r"\bUp[ \t]+Abou[ \t]*\n[ \t]*t[ \t]*(?=a[ \t]+minute\b)", "Up About ", text, flags=re.I)
+    # Row parsing still checks all three service statuses and both port
+    # mappings, with the docker compose ps command as the output boundary.
+    return re.sub(
+        r"(?mi)^([ \t]*[\w.-]{2,64})gubuntu(?=:[^\n$#]{0,155}[$#][ \t]*(?:sudo[ \t]+)?docker[ \t]+compose[ \t]+ps\b)",
+        r"\1@ubuntu", text,
+    )
+
+
 def terminal_checks(check, text):
-    evidence = Evidence(repair_terminal_text(text))
+    evidence = Evidence(compose_table_text(text) if check["filename"] == "task2_compose_ps.png" else repair_terminal_text(text))
     specialized = {
         "task1_image_build.png": build_proven,
         "task1_image_push.png": lambda e: push_proven(e, HUB_ARG),
@@ -658,20 +699,42 @@ def spatial_rows(tsv):
     return "\n".join(" ".join(word for _, _, word in sorted(row)) for _, _, row in rows)
 
 
-def supplemental_layout(path, browser=False):
+def browser_panel(source):
+    width, height = source.size
+    # Only cut off a pane that resembles a separate terminal at one edge;
+    # dark theme across the whole screen is not a reliable split marker.
+    panels = [bounds for bounds in _dark_panel_bounds(source)
+              if .23 * width < bounds[2] - bounds[0] < .72 * width
+              and bounds[3] - bounds[1] > .18 * height
+              and (bounds[0] < .10 * width or bounds[2] > .90 * width)]
+    if not panels:
+        return None
+    left, _top, right, _bottom = max(panels, key=lambda box: (box[2] - box[0]) * (box[3] - box[1]))
+    start, end = (right, width) if left < .10 * width else (0, left)
+    return source.crop((start, 0, end, round(height * .90)))
+
+
+def supplemental_layout(path, browser=False, isolate_browser=False):
     # Preserve physical lines when Tesseract's usual sparse pass splits Docker's
     # columns. One bounded pass; it never makes a failed submission ungradable.
     try:
         with Image.open(path) as opened:
             source = ImageOps.exif_transpose(opened).convert("RGB")
-        if browser:
+        if isolate_browser:
+            source = browser_panel(source)
+            if source is None:
+                return ""
+        elif browser:
             source = source.crop((0, 0, source.width, max(60, int(source.height * .25))))
         else:
             dark = _dark_panel_bounds(source)
             if dark:
                 source = source.crop(max(dark, key=lambda box: (box[2] - box[0]) * (box[3] - box[1])))
-        source.thumbnail((2350, 1400))
-        if source.width < 1450 and source.height * source.width < 1_500_000:
+        source.thumbnail((3100, 1900) if isolate_browser else (2350, 1400))
+        if isolate_browser and source.width < 2100 and source.width * source.height < 2_000_000:
+            scale = min(2.3, 3100 / source.width, 1900 / source.height)
+            source = source.resize((round(source.width * scale), round(source.height * scale)), Image.Resampling.LANCZOS)
+        elif not isolate_browser and source.width < 1450 and source.height * source.width < 1_500_000:
             source = source.resize((source.width * 2, source.height * 2), Image.Resampling.LANCZOS)
         gray = source.convert("L")
         if ImageStat.Stat(gray).mean[0] < 128:
@@ -681,7 +744,7 @@ def supplemental_layout(path, browser=False):
         with BytesIO() as buffer:
             ImageOps.expand(gray, border=10, fill="white").save(buffer, format="PNG")
             result = subprocess.run(
-                ["tesseract", "stdin", "stdout", "--psm", "11" if browser else "6", "--dpi", "300", "tsv"],
+                ["tesseract", "stdin", "stdout", "--psm", "11" if browser or isolate_browser else "6", "--dpi", "300", "tsv"],
                 input=buffer.getvalue(), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                 env={**os.environ, "OMP_THREAD_LIMIT": "1"}, check=False, timeout=10,
             )
@@ -696,7 +759,16 @@ def focused_read(check, raw, username, path):
     # If the browser is already clear, focus the retry on the adjacent
     # terminal prompt instead of rereading only the browser's address bar.
     identity_only = browser and not grader.prompt_matches(username, raw) and browser_checks(filename, raw, "")
-    return supplemental_layout(path, browser=browser and not identity_only)
+    first = supplemental_layout(path, browser=browser and not identity_only)
+    if browser and (grader.prompt_matches(username, raw) or grader.prompt_matches(username, first)):
+        if not browser_checks(filename, raw, first):
+            # Some genuine split-screen browser windows show the URL near
+            # the top and the tag much lower. Read that single pane without
+            # letting adjacent terminal text break either of those lines.
+            separated = supplemental_layout(path, isolate_browser=True)
+            if separated:
+                return first + "\n" + separated
+    return first
 
 
 def recover(check, raw, username, layout=""):
