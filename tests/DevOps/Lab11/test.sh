@@ -1,0 +1,457 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# DevOps_F26/Labs/Lab11: 15 guided screenshots and Lab11_Solution.pdf.
+# Usage: bash tests/DevOps/Lab11/test.sh SUBMISSION TOTAL_MARKS [GITHUB_USERNAME]
+# Read submitted evidence only. Never run student code, Docker or registry calls.
+lab_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+exec python3 - "$lab_dir" "$@" <<'PY'
+from argparse import ArgumentParser
+from decimal import Decimal
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import shutil
+import sys
+import unicodedata
+
+LAB_DIR = Path(sys.argv.pop(1))
+sys.path.insert(0, str(LAB_DIR.parent))
+import evidence_grader as grader
+
+FLAGS = re.I | re.M
+HUB_REGISTRY = r"(?:docker[.]io|index[.]docker[.]io|registry-1[.]docker[.]io)"
+NAMESPACE = r"[a-z0-9][a-z0-9_.-]{0,127}"
+HOST = r"(?:[a-z0-9][a-z0-9.-]{0,252}|\[[0-9a-f:]+\])"
+HUB_IMAGE = re.compile(rf"(?:{HUB_REGISTRY}/)?(?P<owner>{NAMESPACE})/my-app:1[.]0", re.I)
+NEXUS_ADDRESS = re.compile(rf"(?P<host>{HOST}):8007", re.I)
+NEXUS_IMAGE = re.compile(rf"(?P<host>{HOST}):8007/my-app:1[.]0", re.I)
+PLACEHOLDERS = {"dockerhub_username", "nexus_host", "your_dockerhub_username"}
+TAG_VALUE = r"(?<![\w.:/-])1[.]0(?![\w.:/-])"
+WEB_START = r"^[\t |│ⓘ©!?●>+]*(?:(?:Not[ \t]+secure|Insecure)[ \t]+)?(?:https?://)?"
+PROMPT = re.compile(
+    r"^[ \t]*(?:(?:[A-Za-z0-9_.-]+[ \t]*[@©][ \t]*[A-Za-z0-9_.-]+"
+    r"(?:[ \t]*:[^#$%§¢\r\n]{0,155})?|[~/][^#$%§¢\r\n]{0,155})"
+    r"[#$%§¢]|[#$%§¢](?=[ \t]|$))[ \t]*(?P<command>.*)$"
+)
+BARE_BOUNDARY = re.compile(
+    r"^[ \t]*(?:(?:sudo[ \t]+)?(?:d[oe]cker(?:-compose)?|git|cat|grep|cd|ls|"
+    r"clear|export|curl|whoami|hostname|nano|vim|sed))(?=[ \t]|$)", re.I
+)
+DOCKER_START = re.compile(r"^(?:sudo[ \t]+)?d[oe]cker(?:-compose)?(?=[ \t]|$)", re.I)
+COMMAND_FAILURE = (
+    r"^[ \t]*(?:Error(?: response from daemon)?[ \t]*:|docker:[ \t]*error|"
+    r"denied[ \t]*:|unauthorized[ \t]*:|[Ff]ailed to\b)|\b(?:no such image|"
+    r"error during connect|cannot connect to the Docker daemon|pull access denied|failed to solve)\b"
+)
+AUTH_DENIAL = (
+    r"\b(?:unauthorized|authentication required|no basic auth credentials|"
+    r"insufficient[_ -]scope|access to the resource is denied|"
+    r"push access denied|access(?:\s+is)? denied|authorization failed|access forbidden)\b"
+)
+PUSH_DIGEST = r"^[ \t]*(?:1[.]0|my-app:1[.]0)[ \t]*:[ \t]*digest[ \t]*:[ \t]*sha[ \t]*256[ \t]*:[ \t]*[a-f0-9]{8,}\b"
+LOGIN_OK = r"^[ \t]*Login[ \t]+Succeeded[.!]?[ \t]*$"
+WEB_REPO = re.compile(
+    rf"{WEB_START}hub[.]docker[.]com/(?:r|repository/docker|repositories?)/"
+    rf"(?P<owner>{NAMESPACE})/my-app(?=/|[?#\s]|$)", FLAGS,
+)
+SERVICE_ROW = re.compile(
+    r"^[ \t|│]*(?:(?:[A-Za-z0-9][A-Za-z0-9_.-]*)[-_])?"
+    r"(?P<name>mongo-express|mongodb|mongo|my-app)(?:[-_][1-9][0-9]*)?(?=[ \t]|$)",
+    re.I,
+)
+PLAYING = r"\b(?:Up(?:[ \t]+(?:[0-9]+|About|Less|a|an|a few)(?:\b|[ \t]))|Running)\b"
+DOT_IP = re.compile(r"(?<![\d.])(?:[0-9]{1,3}[ \t]*[.][ \t]*){3}[0-9]{1,3}(?![\d.])")
+REDACTION = (
+    r"\bdckr_(?:pat|oat)_[a-z0-9_-]{12,}\b|"
+    r"""["']auth["'][ \t]*:[ \t]*["'][a-z0-9+/]{8,}={0,2}["']|"""
+    r"""docker[ \t]+login\b[^\r\n]*[ \t]+(?:-p[ \t]+|--password[=\t ]+)[^ \t\r\n]+"""
+)
+
+
+def has(pattern, text):
+    return bool(re.search(pattern, text, FLAGS))
+
+
+def normalize_ocr(text):
+    text = unicodedata.normalize("NFKC", text).translate(str.maketrans({
+        "“": '"', "”": '"', "‘": "'", "’": "'", "–": "-", "—": "-",
+        "−": "-", "‑": "-", "│": "|", "¥": "✓",
+    })).replace("→", "->")
+    text = DOT_IP.sub(lambda m: re.sub(r"[ \t]", "", m[0]), text)
+    for word in ("my-app", "mongo-express", "docker-hosted"):
+        text = re.sub(word.replace("-", r"[ \t]*-[ \t]*"), word, text, flags=re.I)
+    text = re.sub(r"(?<=\b1)[ \t]*[.][ \t]*(?=0\b)", ".", text)
+    text = re.sub(r"\bdocker[ \t]*[.][ \t]*io\b", "docker.io", text, flags=re.I)
+    text = re.sub(r"\bhub[ \t]*[.][ \t]*docker[ \t]*[.][ \t]*com\b", "hub.docker.com", text, flags=re.I)
+    text = re.sub(r"\bhttp(s)?[ \t]*:[ \t]*/[ \t]*/", r"http\1://", text, flags=re.I)
+    text = re.sub(r"(?<=\w)[ \t]*:[ \t]*(?=(?:3000|8006|8007|8080)\b)", ":", text)
+    text = re.sub(r"(?<=my-app)[ \t]*:[ \t]*(?=1[.]0\b)", ":", text, flags=re.I)
+    # Spaces around a registry separator, or in the mapping arrow, are OCR noise.
+    text = re.sub(r"(?<=\w)[ \t]*/[ \t]*(?=my-app[:/\s]|my-app$)", "/", text, flags=FLAGS)
+    text = re.sub(r"(?<=docker[.]io)[ \t]*/[ \t]*(?=[a-z0-9])", "/", text, flags=re.I)
+    return re.sub(r"(?<=\d)[ \t]*-[ \t]*>[ \t]*(?=\d)", "->", text)
+
+
+def docker_command(command):
+    if not DOCKER_START.match(command):
+        return None
+    try:
+        argv = shlex.split(command)
+    except ValueError:
+        return None
+    if argv and argv[0].casefold() == "sudo":
+        argv = argv[1:]
+    if not argv:
+        return None
+    compose = argv[0].casefold().endswith("-compose")
+    args = argv[1:]
+    if args and args[0].casefold() in {"compose", "conpose", "campose"}:
+        compose, args = True, args[1:]
+    if compose:
+        # Skip leading Compose options such as "-f compose.yaml".
+        for i, value in enumerate(args):
+            if value.casefold() in {"up", "ps", "pull"}:
+                return "compose " + value.casefold(), args[i + 1:]
+        return None
+    if args and args[0].casefold() in {"image", "buildx"}:
+        args = args[1:]
+    if not args:
+        return None
+    operation = "rmi" if args[0].casefold() == "rm" and argv[1].casefold() == "image" else args[0].casefold()
+    return operation, args[1:]
+
+
+class Evidence:
+    def __init__(self, raw):
+        self.text = normalize_ocr(raw)
+        self.runs = []
+        self.screen_lines = []
+        current = None
+        output = []
+        for line in self.text.splitlines():
+            prompt = PROMPT.match(line)
+            command = prompt["command"].strip() if prompt else line.strip()
+            boundary = bool(prompt or BARE_BOUNDARY.match(line))
+            if boundary:
+                if current:
+                    self.runs.append((*current, "\n".join(output)))
+                current, output = docker_command(command), []
+            else:
+                self.screen_lines.append(line)
+                if current:
+                    output.append(line)
+        if current:
+            self.runs.append((*current, "\n".join(output)))
+        self.screen = "\n".join(self.screen_lines)
+
+    def matching(self, operation, selector):
+        return [(target, output) for op, args, output in self.runs
+                if op == operation and (target := selector(args))]
+
+    def address(self, port):
+        return has(rf"{WEB_START}{HOST}:{port}(?=$|[/?#\s])", self.screen)
+
+    def visible_tag(self):
+        # A version in a browser URL or a docker command isn't a visible tag row.
+        return any(has(TAG_VALUE, line) and not has(rf"{WEB_START}(?:{HOST}[:/]|hub[.]docker[.]com)", line)
+                   for line in self.screen_lines)
+
+
+def hub_image(value):
+    match = HUB_IMAGE.fullmatch(value)
+    return match["owner"].casefold() if match and match["owner"].casefold() not in PLACEHOLDERS else ""
+
+
+def nexus_address(value):
+    match = NEXUS_ADDRESS.fullmatch(value.rstrip("/"))
+    return match["host"].casefold() if match and match["host"].casefold() not in PLACEHOLDERS else ""
+
+
+def nexus_image(value):
+    match = NEXUS_IMAGE.fullmatch(value)
+    return match["host"].casefold() if match and match["host"].casefold() not in PLACEHOLDERS else ""
+
+
+def image_arg(args, parse):
+    return next((reference for value in args if (reference := parse(value))), "")
+
+
+def build_tag(args):
+    for i, value in enumerate(args):
+        if value in ("-t", "--tag") and i + 1 < len(args):
+            if owner := hub_image(args[i + 1]):
+                return owner
+        elif value.startswith("--tag="):
+            if owner := hub_image(value[6:]):
+                return owner
+        elif value.startswith("-t") and not value.startswith("--"):
+            if owner := hub_image(value[2:]):
+                return owner
+    return ""
+
+
+def registry_argument(args):
+    if any(value in {"&&", "||", ";", "|"} for value in args):
+        return None
+    positions = []
+    values = iter(args)
+    for value in values:
+        if value in {"-u", "--username", "-p", "--password"}:
+            next(values, None)
+        elif not value.startswith("-"):
+            positions.append(value)
+    return positions[0] if len(positions) == 1 else "" if not positions else None
+
+
+def docker_hub(value):
+    if value is None:
+        return False
+    return not value or bool(re.fullmatch(rf"(?:https?://)?{HUB_REGISTRY}(?:/v1)?/?", value, re.I))
+
+
+def hub_account(args):
+    return docker_hub(registry_argument(args))
+
+
+def nexus_account(args):
+    return nexus_address(registry_argument(args) or "")
+
+
+def complete(pattern):
+    return lambda _target, output: has(pattern, output) and not has(COMMAND_FAILURE, output)
+
+
+def command_check(operation, selector):
+    return lambda evidence: bool(evidence.matching(operation, selector))
+
+
+def result_check(operation, selector, validate):
+    return lambda evidence: any(validate(target, output) for target, output in evidence.matching(operation, selector))
+
+
+def build_succeeded(owner, output):
+    repo = rf"(?:{HUB_REGISTRY}/)?{re.escape(owner)}/my-app:1[.]0(?![\w.-])"
+    return has(rf"\b(?:naming[ \t]+to|Successfully[ \t]+tagged|\btagged[ \t]+as)[ \t]+{repo}", output) and not has(COMMAND_FAILURE, output)
+
+
+def tag_removed(owner, output):
+    repo = rf"(?:{HUB_REGISTRY}/)?{re.escape(owner)}/my-app:1[.]0(?![\w.-])"
+    return (has(rf"^[ \t]*Untagged[ \t]*:[ \t]*{repo}", output)
+            or has(r"^[ \t]*Deleted[ \t]*:[ \t]*sha256[ \t]*:[ \t]*[0-9a-f]{8,}", output)) and not has(COMMAND_FAILURE, output)
+
+
+def published_hub_repo(evidence):
+    return any(m["owner"].casefold() not in PLACEHOLDERS for m in WEB_REPO.finditer(evidence.screen))
+
+
+def compose_registry_config(evidence):
+    # Common editor gutters add a leading line number to each visible YAML line.
+    clean = re.sub(r"^[ \t]*[0-9]{1,5}[ \t]+(?=[\w-]+[ \t]*:)", "", evidence.text, flags=re.M)
+    lines = clean.splitlines()
+    for i, line in enumerate(lines):
+        if not has(r"^[ \t]*my-app[ \t]*:[ \t]*(?:#.*)?$", line):
+            continue
+        service = []
+        for row in lines[i + 1:]:
+            if PROMPT.match(row) or has(r"^[ \t]*(?:services|mongo(?:db|-express)?|volumes|networks)[ \t]*:[ \t]*(?:#.*)?$", row):
+                break
+            service.append(row)
+        block = "\n".join(service)
+        for image in re.finditer(r"""^[ \t]*image[ \t]*:[ \t]*["']?([^"' \t\r\n#]+)""", block, FLAGS):
+            if hub_image(image[1]) and not has(r"^[ \t]*build[ \t]*:", block):
+                return True
+    return False
+
+
+def detached(args):
+    return any(value in {"-d", "--detach", "--detach=true"} for value in args)
+
+
+def pulled_and_started(_target, output):
+    pulled = has(
+        rf"(?<![\w./:-])(?:Image[ \t]+)?(?:(?:{HUB_REGISTRY}/)?{NAMESPACE}/)?my-app"
+        r"(?::1[.]0)?[ \t]+(?:Pulling|Pulled|Downloaded)\b", output,
+    )
+    started = has(
+        r"\b(?:Container[ \t]+[\w.-]*(?:my-app|mongo(?:db|-express)?)[\w.-]*[ \t]+(?:Started|Running)|"
+        r"Creating[ \t]+[\w.-]*(?:my-app|mongo(?:db|-express)?)[\w.-]*[ .\t]+done)\b", output,
+    )
+    return pulled and started and not has(COMMAND_FAILURE, output)
+
+
+def running_services(evidence):
+    for _target, output in evidence.matching("compose ps", lambda _args: True):
+        rows = {}
+        current = None
+        for line in output.splitlines():
+            if start := SERVICE_ROW.match(line):
+                current = start["name"].casefold()
+                # The published staging compose.yaml calls service mongodb's
+                # container "mongo"; Docker Compose ps prints its Name first.
+                if current == "mongo":
+                    current = "mongodb"
+                rows[current] = [line]
+            elif current and len(rows[current]) < 3 and line.strip():
+                rows[current].append(line)
+        if set(rows) != {"my-app", "mongodb", "mongo-express"}:
+            continue
+        rows = {name: " ".join(parts) for name, parts in rows.items()}
+        if not all(has(PLAYING, row) and not has(r"\b(?:Exited|Restarting|Dead)\b", row) for row in rows.values()):
+            continue
+        if has(r"(?<!\d)3000[ \t]*->[ \t]*3000\b", rows["my-app"]) and has(
+            r"(?<!\d)8080[ \t]*->[ \t]*8081\b", rows["mongo-express"]
+        ):
+            return True
+    return False
+
+
+def logout_output(target, output):
+    if has(COMMAND_FAILURE, output):
+        return False
+    for line in re.finditer(
+        r"^[ \t]*(?:Removing login credentials for|Logged out (?:of|from))[ \t]+(\S+)", output, FLAGS,
+    ):
+        endpoint = line[1].strip("\"'")
+        if (docker_hub(endpoint) if target is True else nexus_address(endpoint) == target):
+            return True
+    return has(r"^[ \t]*Logout[ \t]+Succeeded[.!]?[ \t]*$", output)
+
+
+HUB_ARG = lambda args: image_arg(args, hub_image)
+NEXUS_ARG = lambda args: image_arg(args, nexus_image)
+ANY_ARGS = lambda _args: True
+CHECKS = [
+    ("task1_image_build.png", "Task 1: Build and tag the Docker Hub image", [
+        ("docker build with a Docker Hub namespace and my-app:1.0 tag", command_check("build", build_tag)),
+        ("Successful build output naming the same tagged image", result_check("build", build_tag, build_succeeded)),
+    ]),
+    ("task1_push_denied.png", "Task 1: Show the signed-out push denial", [
+        ("docker push targeting the namespaced Docker Hub image", command_check("push", HUB_ARG)),
+        ("Registry authentication or access denial after that push", result_check("push", HUB_ARG, lambda _t, out: has(AUTH_DENIAL, out))),
+    ]),
+    ("task1_docker_login.png", "Task 1: Sign in to Docker Hub", [
+        ("docker login for Docker Hub, not the Nexus endpoint", command_check("login", hub_account)),
+        ("Login Succeeded after the Docker Hub login", result_check("login", hub_account, complete(LOGIN_OK))),
+    ]),
+    ("task1_image_push.png", "Task 1: Publish tag 1.0 to Docker Hub", [
+        ("docker push for the Docker Hub my-app:1.0 image", command_check("push", HUB_ARG)),
+        ("Final tag 1.0 registry digest confirming a completed push", result_check("push", HUB_ARG, complete(PUSH_DIGEST))),
+    ]),
+    ("task1_dockerhub_tag.png", "Task 1: Verify the published Docker Hub tag", [
+        ("Browser address for the Docker Hub my-app repository", published_hub_repo),
+        ("Docker Hub tag listing visibly shows 1.0", lambda e: has(r"\bTags?\b", e.screen) and e.visible_tag()),
+    ]),
+    ("task1_local_image_removed.png", "Task 1: Remove the local image tag", [
+        ("docker rmi or docker image rm for the namespaced image tag", command_check("rmi", HUB_ARG)),
+        ("Untagged or deleted output after the image removal", result_check("rmi", HUB_ARG, tag_removed)),
+    ]),
+    ("task2_registry_compose.png", "Task 2: Use the published image in Compose", [
+        ("my-app service uses the Docker Hub image and has no active build key", compose_registry_config),
+    ]),
+    ("task2_compose_pull.png", "Task 2: Pull the image and start the Compose stack", [
+        ("docker compose up in detached mode", command_check("compose up", detached)),
+        ("Compose shows the app image pull and a stack service starting or running", result_check("compose up", detached, pulled_and_started)),
+    ]),
+    ("task2_compose_ps.png", "Task 2: Verify running containers and ports", [
+        ("docker compose ps command", command_check("compose ps", ANY_ARGS)),
+        ("my-app, mongodb and mongo-express running with app port 3000 and Mongo Express port 8080 published", running_services),
+    ]),
+    ("task2_mongo_express_webpage.png", "Task 2: Open Mongo Express", [
+        ("Browser address for port 8080", lambda e: e.address(8080)),
+        ("Authenticated Mongo Express page showing the database interface",
+         lambda e: has(r"\bMongo[- \t\n]+Express\b", e.screen) and has(r"\bDatabases\b|\bCreate[ \t\n]+Database\b|\bDatabase[ \t\n]+Name\b", e.screen)),
+    ]),
+    ("task2_profile_webpage.png", "Task 2: Open the Node.js profile page", [
+        ("Browser address for port 3000", lambda e: e.address(3000)),
+        ("Visible User profile page", lambda e: has(r"\bUser[ \t\n]+Profile\b", e.screen)),
+    ]),
+    ("task3_nexus_login.png", "Task 3: Sign in to the Nexus Docker registry", [
+        ("docker login targeting the Nexus Docker connector on port 8007", command_check("login", nexus_account)),
+        ("Login Succeeded after login to Nexus", result_check("login", nexus_account, complete(LOGIN_OK))),
+    ]),
+    ("task3_nexus_push.png", "Task 3: Publish tag 1.0 to Nexus", [
+        ("docker push to Nexus port 8007 for my-app:1.0", command_check("push", NEXUS_ARG)),
+        ("Final tag 1.0 registry digest confirming the Nexus push", result_check("push", NEXUS_ARG, complete(PUSH_DIGEST))),
+    ]),
+    ("task3_nexus_tag.png", "Task 3: Verify the tag in Nexus Browse", [
+        ("Browser address for the Nexus UI port 8006", lambda e: e.address(8006)),
+        ("Nexus Browse shows docker-hosted, my-app and tag 1.0",
+         lambda e: all(has(p, e.screen) for p in (r"\bdocker-hosted\b", r"\bmy-app\b", r"\btags?\b")) and e.visible_tag()),
+    ]),
+    ("task4_registry_logout.png", "Task 4: Log out of both registries", [
+        ("Docker Hub logout command and its confirmation", result_check("logout", hub_account, logout_output)),
+        ("Nexus port 8007 logout command and its confirmation", result_check("logout", nexus_account, logout_output)),
+    ]),
+]
+PREDICATES = {filename: rules for filename, _label, rules in CHECKS}
+
+# Git blob IDs of the sample images bundled with the Lab 11 README.
+INSTRUCTOR_IMAGES = [
+    "f16d34a33bfe4b05dc3f008b1dfe383f7cc8feff",
+    "67c63c6eda10aad921860c2619e285a2423393a3",
+    "aea2b2e1952002b2a5839295394b974c5ae2a67f",
+    "806b679e56dc74633e871d9ec3187e524d520f41",
+    "6f817ebc45830c5032bf1cb3ffa625c93dc2a87a",
+    "f0cfc447e02e9edc992c97447d803b26fbe6dc9e",
+    "f2f0d9413f0bfb61ce7ef5138334ecaa7858bb60",
+]
+
+
+def evidence_problems(check, text, username):
+    if not text.strip():
+        return ["unreadable OCR"]
+    evidence = Evidence(text)
+    problems = []
+    if not grader.prompt_matches(username, evidence.text):
+        problems.append("registered GitHub username@ubuntu prompt not detected")
+    for description, predicate in PREDICATES[check["filename"]]:
+        if not predicate(evidence):
+            problems.append(description + " not detected")
+    return problems
+
+
+def main():
+    parser = ArgumentParser(description="Grade DevOps Lab 11 screenshot and PDF evidence.")
+    parser.add_argument("submission", type=Path)
+    parser.add_argument("total_marks")
+    parser.add_argument("github_username", nargs="?")
+    args = parser.parse_args()
+    try:
+        total = Decimal(args.total_marks)
+        if not total.is_finite() or total <= 0:
+            raise ValueError("TOTAL_MARKS must be a positive finite number")
+        for tool in ("git", "tesseract", "pdfinfo"):
+            if not shutil.which(tool):
+                raise RuntimeError("Required grading tool missing: " + tool)
+        if len(CHECKS) != 15 or len(PREDICATES) != len(CHECKS):
+            raise ValueError("Invalid Lab 11 evidence list")
+        rubric = {
+            "lab": "11",
+            "screenshot_count": 15,
+            "solution_pdf": "Lab11_Solution.pdf",
+            "instructor_reference_git_blobs": INSTRUCTOR_IMAGES,
+            "screenshots": [
+                {"filename": filename, "label": label, "required": [{"label": d} for d, _ in rules]}
+                for filename, label, rules in CHECKS
+            ],
+        }
+        provided = args.github_username or os.environ.get("STUDENT_GITHUB_USERNAME", "")
+        username = grader.normalize_username(provided) if provided else grader.detect_username(args.submission)
+        grader.evidence_problems = evidence_problems
+        shared_redaction = grader.credential_visible
+        # Suppress recognized registry credentials in saved OCR, without changing marks.
+        grader.credential_visible = lambda raw: shared_redaction(raw) or has(REDACTION, raw)
+        result = grader.grade(args.submission, total, username, rubric)
+        print(json.dumps(result, ensure_ascii=True, allow_nan=False))
+        return 0
+    except Exception as error:
+        print(f"DevOps Lab 11 evidence check failed ({type(error).__name__}); no marks were changed.", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+PY
