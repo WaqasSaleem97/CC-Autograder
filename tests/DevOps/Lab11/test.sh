@@ -7,19 +7,25 @@ set -euo pipefail
 lab_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 exec python3 - "$lab_dir" "$@" <<'PY'
 from argparse import ArgumentParser
+from dataclasses import dataclass
 from decimal import Decimal
+from io import BytesIO
 import json
 import os
 from pathlib import Path
 import re
 import shlex
 import shutil
+import subprocess
 import sys
 import unicodedata
+
+from PIL import Image, ImageChops, ImageOps, ImageStat
 
 LAB_DIR = Path(sys.argv.pop(1))
 sys.path.insert(0, str(LAB_DIR.parent))
 import evidence_grader as grader
+from ocr_screenshot import _dark_panel_bounds
 
 FLAGS = re.I | re.M
 HUB_REGISTRY = r"(?:docker[.]io|index[.]docker[.]io|registry-1[.]docker[.]io)"
@@ -308,16 +314,20 @@ def running_services(evidence):
     return False
 
 
-def logout_output(target, output):
-    if has(COMMAND_FAILURE, output):
-        return False
+def named_logout(target, output):
     for line in re.finditer(
         r"^[ \t]*(?:Removing login credentials for|Logged out (?:of|from))[ \t]+(\S+)", output, FLAGS,
     ):
         endpoint = line[1].strip("\"'")
         if (docker_hub(endpoint) if target is True else nexus_address(endpoint) == target):
             return True
-    return has(r"^[ \t]*Logout[ \t]+Succeeded[.!]?[ \t]*$", output)
+    return False
+
+
+def logout_output(target, output):
+    return not has(COMMAND_FAILURE, output) and (
+        named_logout(target, output) or has(r"^[ \t]*Logout[ \t]+Succeeded[.!]?[ \t]*$", output)
+    )
 
 
 HUB_ARG = lambda args: image_arg(args, hub_image)
@@ -400,7 +410,7 @@ INSTRUCTOR_IMAGES = [
 ]
 
 
-def evidence_problems(check, text, username):
+def original_evidence_problems(check, text, username):
     if not text.strip():
         return ["unreadable OCR"]
     evidence = Evidence(text)
@@ -411,6 +421,329 @@ def evidence_problems(check, text, username):
         if not predicate(evidence):
             problems.append(description + " not detected")
     return problems
+
+BROWSER_CHECKS = {
+    "task1_dockerhub_tag.png", "task2_mongo_express_webpage.png",
+    "task2_profile_webpage.png", "task3_nexus_tag.png",
+}
+TERMINAL_CHECKS = set(PREDICATES) - BROWSER_CHECKS - {"task2_registry_compose.png"}
+IDENTITY_FAILURE = "registered GitHub username@ubuntu prompt not detected"
+HUB_ORIGIN = r"(?<![\w./-])(?:https?://)?hub[.]docker[.]com(?=/|[ \t]|$)"
+PORT_ADDRESS = rf"(?<![\w./-])(?:https?://)?{HOST}:(?P<port>3000|8006|8080)(?![0-9]|[ \t]*->)(?=[/?#\s]|$)"
+FINISHED_DIGEST = (
+    r"^[ \t|]*1[.]0[ \t]*:[ \t]*digest[ \t]*:[ \t]*sha[ \t]*256[ \t]*:"
+    r"[ \t]*(?P<digest>[a-z0-9@£€¢?][a-z0-9@£€¢? \t]{7,110})[ \t]+size[ \t]*:[ \t]*[1-9]\d*\b"
+)
+REGISTRY_REF = re.compile(r"\bThe push refers to repository[ \t]*\[([^\]\s]+)\]", re.I)
+SHELL_CONTEXT = re.compile(
+    r"\b(?:(?:curl|wget|ssh)[ \t]+\S|docker(?:-compose)?[ \t]+"
+    r"(?:build|login|logout|push|pull|tag|image|images|rmi|ps|exec|compose|up)\b)", re.I,
+)
+HUB_VARIABLE = re.compile(r"^\$(?:\{)?(?:DH_USER|DOCKERHUB_USERNAME)(?:\})?/my-app:1[.]0$", re.I)
+
+
+def repair_terminal_text(raw):
+    text = normalize_ocr(raw)
+    # Common prompt, subcommand, version and registry punctuation errors in
+    # actual screenshots. Do not guess a different numeric version or port.
+    text = re.sub(r"(?mi)^([ \t]*)[{|>](?=[\w.-]+[@©])", r"\1", text)
+    text = re.sub(r"(?<=\w)@@+(?=ubunt[ou]\b)", "@", text, flags=re.I)
+    text = re.sub(r"(?mi)^(?P<prefix>[ \t]*[^\r\n$#%]{0,155}?"
+                  r"(?:nodejs[- /]app[- ]stag\w*|ubunt[ou]:[^\r\n]{0,100}?))"
+                  r"[}>&§¢][ \t]*(?=(?:sudo[ \t]+)?d(?:ocker|ecker|ccker)\b)",
+                  r"\g<prefix>$ ", text)
+    text = re.sub(r"(?mi)^[ \t]*[\w.-]{2,25}[$#][ \t]*(?=(?:sudo[ \t]+)?docker\b)", "$ ", text)
+    text = re.sub(r"(?i)\b(?:decker|dccker)(?=[ \t]+(?:compose|conpose|login|logout|build|push|rm[1il](?:i)?|emi)\b)", "docker", text)
+    text = re.sub(r"(?i)\bdocker[ \t]+(?:rm[1il](?:i)?|emi)(?=[ \t]+\S)", "docker rmi", text)
+    text = re.sub(r"(?i)\bmy[ \t]*[-]{1,3}[ \t]*app\b", "my-app", text)
+    text = re.sub(r"(?i)(my-app[ \t]*:[ \t]*1[.])[@o](?=$|[ \t\r\n])", r"\g<1>0", text)
+    text = re.sub(r"(?mi)(^[ \t|]*1[.])[@o](?=[ \t]*:[ \t]*digest)", r"\g<1>0", text)
+    text = re.sub(r"(?i)\b(index[.][ \t]*docker[.]io)/v[il]/", r"\1/v1/", text)
+    text = re.sub(r"(?i)\b(?:localhost|locallhost)[ \t]*:[ \t]*8[@o][@o]7\b", "localhost:8007", text)
+    text = re.sub(r"(?i)\b(?:localhost|locallhost)(?=[ \t]*:[ \t]*8007\b)", "localhost", text)
+    text = re.sub(r"(?mi)^([ \t]*)(?:[vVwW/✓✔√]{1,4})[ \t]*(?=(?:Image|Container|my-app)\b)", r"\1", text)
+    text = re.sub(r"(?mi)(\b(?:naming[ \t]+to|unpacking[ \t]+to|Successfully[ \t]+tagged))[ \t]*\n"
+                  rf"[ \t|=>]*((?:{HUB_REGISTRY}/)?{NAMESPACE}/my-app:1[.]0\b)", r"\1 \2", text)
+    text = re.sub(r"(?mi)(\bdocker[ \t]+(?:build[ \t]+(?:-t|--tag)|push|rmi)[ \t]+[a-z0-9_.-]+)"
+                  r"[ \t]*\n[ \t]*(?=[a-z0-9_.-]{1,10}/my-app:1[.]0\b)", r"\1", text)
+    return text
+
+
+def browser_text(raw):
+    text = repair_terminal_text(raw)
+    lines = []
+    for line in text.splitlines():
+        # Never borrow a port or a URL from a command beside the browser.
+        if shell := SHELL_CONTEXT.search(line):
+            line = line[:shell.start()]
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def browser_address(screen, port):
+    for line in screen.splitlines():
+        for m in re.finditer(PORT_ADDRESS, line, re.I):
+            if int(m["port"]) == port and port_prefix(line[:m.start()]):
+                return True
+    return False
+
+
+def port_prefix(prefix):
+    # Chrome may have navigation glyphs and a "Not secure" warning before the
+    # address. Do not treat a URL in a command, a container table or prose as one.
+    if len(prefix) > 48 or has(r"[$#]", prefix):
+        return False
+    return bool(re.fullmatch(
+        r"[^a-z0-9]{0,20}|(?:[^a-z0-9]{0,8}[ACGQ]{1,3}){0,5}[^a-z0-9]{0,8}"
+        r"(?:Not[ \t]*secure|Insecure)[ \t\\]*", prefix, re.I,
+    ))
+
+
+def browser_hub(screen):
+    for line in screen.splitlines():
+        for url in re.finditer(HUB_ORIGIN, line, re.I):
+            prefix = line[:url.start()]
+            if len(prefix) > 50 or has(r"(?:[$#][ \t]+\w|\b(?:curl|wget|docker|docs)\b)", prefix):
+                continue
+            # A complete address is strongest. At typical split-screen widths,
+            # Chrome truncates the end; require the repo name on the page too.
+            path = line[url.end():]
+            full = re.match(rf"/(?:r|repository/docker|repositories?)/({NAMESPACE})/my-app(?=[/?#\s]|$)", path, re.I)
+            clipped = re.match(
+                rf"/(?:r|repository/docker|repositories?)/({NAMESPACE})(?:/(?:m|my|my-|my-a|my-ap)?)?(?=[\s…|]|[.]{{3}}|$)",
+                path, re.I,
+            )
+            breadcrumb = has(r"\bRepositories[ \t/>]+my-app\b", screen) or has(rf"\b{NAMESPACE}/my-app[ \t]+(?:Docker commands|Tags)\b", screen)
+            if (full and full[1].casefold() not in PLACEHOLDERS) or (
+                clipped and clipped[1].casefold() not in PLACEHOLDERS and breadcrumb
+            ):
+                return True
+    return False
+
+
+def browser_tag(screen):
+    # OCR sometimes attaches the tag to a status dot. Require a tag printed as
+    # a UI value; neither a repository URL nor a terminal digest alone counts.
+    return any(has(r"(?:^[ \t|@©●•+<>vV\\/\[\]iIeE]*|[ \t|]+)1[.]0"
+                   r"(?=[ \t]*(?:$|(?:[A-Za-z]{1,2}[ \t]+)?Image\b|sha256\b|"
+                   r"\d+[ \t]+(?:day|minute|second|hour)))", line)
+               and not has(r"1[.]0[ \t]*:[ \t]*digest", line)
+               for line in screen.splitlines())
+
+
+def browser_checks(filename, raw, layout):
+    original_screen = browser_text(raw)
+    combined_screen = original_screen + "\n" + browser_text(layout)
+    if filename == "task1_dockerhub_tag.png":
+        return browser_hub(combined_screen) and has(r"\bTags?\b", combined_screen) and browser_tag(combined_screen)
+    if filename == "task2_mongo_express_webpage.png":
+        return browser_address(combined_screen, 8080) and has(r"\bMongo[- \t\n]+Express\b", combined_screen) and has(
+            r"\bDatabases\b|\bCreate[ \t\n]+Database\b|\bDatabase[ \t\n]+Name\b", combined_screen,
+        )
+    if filename == "task2_profile_webpage.png":
+        return browser_address(combined_screen, 3000) and has(r"\bUser[ \t\n]+Profile\b", combined_screen)
+    return browser_address(combined_screen, 8006) and all(
+        has(p, combined_screen) for p in (r"\bdocker-hosted\b", r"\bmy-app\b", r"\b(?:tags?|[BE]tags)\b")
+    ) and browser_tag(combined_screen)
+
+
+def digest_proven(output):
+    if has(PUSH_DIGEST, output):
+        return True
+    for match in re.finditer(FINISHED_DIGEST, output, FLAGS):
+        value = re.sub(r"[ \t]", "", match["digest"])
+        # A complete SHA-256 digest has 64 hex digits. Allow a few missing
+        # or misread glyphs, but not arbitrary text followed by a size.
+        hex_digits = len(re.findall(r"[0-9a-f]", value, re.I))
+        if 56 <= len(value) <= 72 and hex_digits >= max(50, len(value) - 10):
+            return True
+    return False
+
+
+def partial_push_target(args, repository, selector):
+    if len(args) != 1:
+        return False
+    arg = args[0].casefold()
+    if selector is HUB_ARG and HUB_VARIABLE.fullmatch(arg):
+        return True
+    if not has(r"^(?:[\w.-]+[/:]|[\w.-]+/m(?:y(?:-a(?:p)?)?)?)$", arg):
+        return False
+    return re.sub(rf"^{HUB_REGISTRY}/", "", repository.casefold()).startswith(
+        re.sub(rf"^{HUB_REGISTRY}/", "", arg)
+    )
+
+
+def push_proven(evidence, selector):
+    for op, args, output in evidence.runs:
+        if op != "push" or has(COMMAND_FAILURE, output) or has(AUTH_DENIAL, output):
+            continue
+        expected = selector(args)
+        echoed = [(m[1], selector([m[1] + ":1.0"])) for m in REGISTRY_REF.finditer(output)]
+        # Only an exact accepted target or a visible partial/variable target
+        # backed by the daemon's concrete repository response is sufficient.
+        matches = expected and (not any(owner for _, owner in echoed) or any(owner == expected for _, owner in echoed))
+        partial = any(owner and partial_push_target(args, ref, selector) for ref, owner in echoed)
+        if (matches or partial) and digest_proven(output):
+            return True
+    return False
+
+
+def build_proven(evidence):
+    for op, args, output in evidence.runs:
+        if op != "build" or has(COMMAND_FAILURE, output):
+            continue
+        for match in re.finditer(r"\b(?:naming to|unpacking to|Successfully tagged)[ \t]+(\S+)", output, FLAGS):
+            actual = hub_image(match[1])
+            if actual and (actual == build_tag(args) or any(HUB_VARIABLE.fullmatch(x) for x in args)):
+                return True
+    return False
+
+
+def remove_proven(evidence):
+    for op, args, output in evidence.runs:
+        if op != "rmi" or has(COMMAND_FAILURE, output):
+            continue
+        for m in re.finditer(r"^[ \t]*(?:Untagged|Untageged)[ \t]*:[ \t]*(?:\n[ \t]*)?(\S+)", output, FLAGS):
+            actual = hub_image(m[1])
+            if actual and (actual == HUB_ARG(args) or any(HUB_VARIABLE.fullmatch(x) for x in args)
+                           or (len(args) == 1 and has(rf"^{re.escape(actual)}/my(?:-app)?$", args[0]))):
+                return True
+    return False
+
+
+def logout_proven(evidence):
+    logouts = [(args, out) for op, args, out in evidence.runs if op == "logout"]
+    for index, (args, out) in enumerate(logouts[:-1]):
+        next_args, next_out = logouts[index + 1]
+        nexus = nexus_account(next_args)
+        # A pasted pair of commands may both be printed before the two outputs.
+        # Each named registry still needs its own confirmation.
+        if hub_account(args) and nexus and not has(COMMAND_FAILURE, out + "\n" + next_out):
+            if named_logout(True, out + "\n" + next_out) and named_logout(nexus, next_out):
+                return True
+    return False
+
+
+def terminal_checks(check, text):
+    evidence = Evidence(repair_terminal_text(text))
+    specialized = {
+        "task1_image_build.png": build_proven,
+        "task1_image_push.png": lambda e: push_proven(e, HUB_ARG),
+        "task1_local_image_removed.png": remove_proven,
+        "task3_nexus_push.png": lambda e: push_proven(e, NEXUS_ARG),
+        "task4_registry_logout.png": logout_proven,
+    }
+    return all(test(evidence) for _label, test in PREDICATES[check["filename"]]) or (
+        check["filename"] in specialized and specialized[check["filename"]](evidence)
+    )
+
+
+def spatial_rows(tsv):
+    words = []
+    for line in tsv.splitlines()[1:]:
+        f = line.split("\t", 11)
+        if len(f) == 12 and f[0] == "5" and f[-1].strip():
+            try:
+                left, top, width, height = map(int, f[6:10])
+                if height > 0 and float(f[10]) >= 15:
+                    words.append((top + height / 2, left, height, width, f[-1]))
+            except ValueError:
+                continue
+    rows = []
+    for center, left, height, width, word in sorted(words):
+        if rows and abs(rows[-1][0] - center) <= .5 * min(rows[-1][1], height):
+            rows[-1][2].append((left, width, word))
+        else:
+            rows.append((center, height, [(left, width, word)]))
+    return "\n".join(" ".join(word for _, _, word in sorted(row)) for _, _, row in rows)
+
+
+def supplemental_layout(path, browser=False):
+    # Preserve physical lines when Tesseract's usual sparse pass splits Docker's
+    # columns. One bounded pass; it never makes a failed submission ungradable.
+    try:
+        with Image.open(path) as opened:
+            source = ImageOps.exif_transpose(opened).convert("RGB")
+        if browser:
+            source = source.crop((0, 0, source.width, max(60, int(source.height * .25))))
+        else:
+            dark = _dark_panel_bounds(source)
+            if dark:
+                source = source.crop(max(dark, key=lambda box: (box[2] - box[0]) * (box[3] - box[1])))
+        source.thumbnail((2350, 1400))
+        if source.width < 1450 and source.height * source.width < 1_500_000:
+            source = source.resize((source.width * 2, source.height * 2), Image.Resampling.LANCZOS)
+        gray = source.convert("L")
+        if ImageStat.Stat(gray).mean[0] < 128:
+            red, green, blue = source.split()
+            gray = ImageOps.invert(ImageChops.lighter(ImageChops.lighter(red, green), blue))
+        gray = ImageOps.autocontrast(gray, cutoff=1)
+        with BytesIO() as buffer:
+            ImageOps.expand(gray, border=10, fill="white").save(buffer, format="PNG")
+            result = subprocess.run(
+                ["tesseract", "stdin", "stdout", "--psm", "11" if browser else "6", "--dpi", "300", "tsv"],
+                input=buffer.getvalue(), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                env={**os.environ, "OMP_THREAD_LIMIT": "1"}, check=False, timeout=10,
+            )
+        return spatial_rows(result.stdout.decode("utf-8", errors="replace")) if not result.returncode else ""
+    except (OSError, ValueError, Image.DecompressionBombError, subprocess.TimeoutExpired):
+        return ""
+
+
+def focused_read(check, raw, username, path):
+    filename = check["filename"]
+    browser = filename in BROWSER_CHECKS
+    # If the browser is already clear, focus the retry on the adjacent
+    # terminal prompt instead of rereading only the browser's address bar.
+    identity_only = browser and not grader.prompt_matches(username, raw) and browser_checks(filename, raw, "")
+    return supplemental_layout(path, browser=browser and not identity_only)
+
+
+def recover(check, raw, username, layout=""):
+    filename = check["filename"]
+    if not grader.prompt_matches(username, raw) and not grader.prompt_matches(username, layout):
+        return False
+    if filename in BROWSER_CHECKS:
+        return browser_checks(filename, raw, layout)
+    # The command and its outcome must pass together in a single reading.
+    return terminal_checks(check, raw) or bool(layout and terminal_checks(check, layout))
+
+
+@dataclass(frozen=True)
+class VerifiedRead:
+    problems: tuple
+
+
+def evidence_problems(check, text, username):
+    if isinstance(text, VerifiedRead):
+        return list(text.problems)
+    problems = original_evidence_problems(check, text, username)
+    return [] if problems and recover(check, text, username) else problems
+
+
+def resilient_ocr(read, checks, username):
+    indexed = {Path(check["filename"]).stem: check for check in checks}
+
+    def read_image(image, destination):
+        text = read(image, destination)
+        check = indexed.get(destination.stem)
+        if check is None:
+            return text
+        problems = evidence_problems(check, text, username)
+        filename = check["filename"]
+        if not problems or filename not in TERMINAL_CHECKS | BROWSER_CHECKS:
+            return VerifiedRead(tuple(problems))
+        extra = focused_read(check, text, username, image)
+        if extra and recover(check, text, username, extra):
+            audit = os.environ.get("OCR_AUDIT_DIR", "").strip()
+            if audit:
+                combined = text + "\n\n[Independent Lab 11 OCR reread]\n" + extra
+                output = "[REDACTED: OCR contained a visible credential. Inspect the image privately.]\n" if grader.credential_visible(combined) else combined
+                (Path(audit) / destination.name).write_text(output, encoding="utf-8")
+            return VerifiedRead(())
+        return VerifiedRead(tuple(problems))
+
+    return read_image
 
 
 def main():
@@ -444,6 +777,7 @@ def main():
         shared_redaction = grader.credential_visible
         # Suppress recognized registry credentials in saved OCR, without changing marks.
         grader.credential_visible = lambda raw: shared_redaction(raw) or has(REDACTION, raw)
+        grader.run_ocr = resilient_ocr(grader.run_ocr, rubric["screenshots"], username)
         result = grader.grade(args.submission, total, username, rubric)
         print(json.dumps(result, ensure_ascii=True, allow_nan=False))
         return 0
