@@ -160,5 +160,82 @@ class Lab12CriteriaTests(unittest.TestCase):
         self.assertTrue(self.problems(name, text.replace("1.@", "1.8")))
 
 
+    def test_nexus_digest_allows_ocr_punctuation_after_a_hex_prefix(self):
+        name = "task7_nexus_push_console.png"
+        text = FIXTURES[name]
+        prefix = text.split("sha256:", 1)[0] + "sha256:"
+        tail = "\nFinished: SUCCESS\nfixture-student@ubuntu:~$"
+        self.assertFalse(self.problems(name, prefix + "ab1234cd: garbled output" + tail))
+        self.assertTrue(self.problems(name, prefix + "ab1234c: garbled output" + tail))
+        self.assertTrue(self.problems(name, prefix.replace(":8007/", ":8006/") + "ab1234cd:" + tail))
+
+    def test_maven_home_may_wrap_below_its_label(self):
+        name = "task3_maven_console.png"
+        text = FIXTURES[name].replace("Maven home: /", "Maven home:\n/")
+        self.assertFalse(self.problems(name, text))
+        self.assertTrue(self.problems(name, text.replace("Maven home:\n/", "Maven home:\nnot a path /")))
+
+    def test_console_accepts_extra_ocr_quotes_and_looks_like_the_upstream_job(self):
+        name = "task3_nodejs_console.png"
+        text = FIXTURES[name].replace("1st-Job", "“lst-Job")
+        self.assertFalse(self.problems(name, text))
+        self.assertTrue(self.problems(name, text.replace("lst-Job", "2nd-Job")))
+
+    def test_downstream_radio_selection_needs_a_visual_check(self):
+        name = "task3_downstream_trigger.png"
+        text = FIXTURES[name].replace("Trigger only", "Tigger only")
+        problems, review = lab.evaluate(CHECKS[name], text, STUDENT)
+        self.assertFalse(problems)
+        self.assertIn("selected", review)
+        self.assertTrue(self.problems(name, text.replace("2nd-Job", "3rd-Job")))
+
+    def test_jenkins_volume_paths_may_lose_underscores_during_ocr(self):
+        name = "task1_jenkins_volume.png"
+        text = FIXTURES[name].replace("/jenkins_home/_data", "/jenkins home/ data").replace("initialAdminPassword", "initial Admin Password")
+        self.assertFalse(self.problems(name, text))
+        self.assertTrue(self.problems(name, text.replace("initial Admin Password", "some-other-file")))
+
+    def test_package_jar_can_be_listed_later_in_the_same_console(self):
+        name = "task5_maven_package_console.png"
+        text = FIXTURES[name]
+        log = next(line for line in text.splitlines() if "Building jar:" in line)
+        path = log.split("Building jar: ", 1)[1]
+        text = text.replace(log, "[INFO] Replacing main artifact with repackaged archive")
+        listing = f"-rw-r--r-- 1 jenkins jenkins 17M Dec 19 04:36 {path}"
+        text = text.replace("Finished: SUCCESS", f"+ ls -lh {path}\n{listing}\nFinished: SUCCESS")
+        self.assertFalse(self.problems(name, text))
+        self.assertTrue(self.problems(name, text.replace(listing, "")))
+        self.assertTrue(self.problems(name, text.replace(listing, listing + ".original")))
+        self.assertTrue(self.problems(name, text.replace("BUILD SUCCESS", "BUILD FAILURE")))
+        wrapped = FIXTURES[name].replace("Building jar: /", "Building jar:\n/")
+        self.assertFalse(self.problems(name, wrapped))
+
+    def test_docker_hub_tag_details_show_the_exact_pull_target(self):
+        name = "task6_dockerhub_tag.png"
+        text = (
+            "https://hub.docker.com/r/fixture-student/java-maven-app/tags\n"
+            "Repositories > java-maven-app > Tags\nFilter tags\n"
+            "@10 docker pull fixture-student/java-maven-app:1.0\n"
+            "fixture-student@ubuntu:~$"
+        )
+        self.assertFalse(self.problems(name, text))
+        self.assertTrue(self.problems(name, text.replace(":1.0", ":10")))
+        wrong = text.replace("/java-maven-app/tags", "/my-app/tags").replace("> java-maven-app >", "> my-app >")
+        self.assertTrue(self.problems(name, wrong))
+
+    def test_docker_image_row_retains_version_when_image_id_has_ocr_noise(self):
+        name = "task6_java_maven_image.png"
+        text = FIXTURES[name].replace("java-maven-app:1.0   089aaab4cdaa", "Ljava-maven-app:1.0   089aa'ab4cdaa")
+        self.assertFalse(self.problems(name, text))
+        self.assertTrue(self.problems(name, text.replace(":1.0", ":1.8")))
+
+    def test_nexus_accepts_the_tag_tree_icon_and_the_full_detail_path(self):
+        name = "task7_nexus_image_tag.png"
+        text = FIXTURES[name].replace("tags\n1.0", "Stags\nOB 1.0")
+        self.assertFalse(self.problems(name, text))
+        self.assertFalse(self.problems(name, text.replace("java-maven-app\nStags\nOB 1.0", "java-maven-app/tags/1.0")))
+        self.assertTrue(self.problems(name, text.replace("1.0", "10")))
+
+
 if __name__ == "__main__":
     unittest.main()

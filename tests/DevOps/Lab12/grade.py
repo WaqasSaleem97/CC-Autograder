@@ -78,6 +78,15 @@ SUREFIRE_COUNTS = re.compile(
     r"Skipped\s*[:,;]?\s*(\d+|[o@©®ø])(?!\w)",
     re.I,
 )
+JENKINS_HOME_PATH = re.compile(
+    r"(/(?:var|volumes))[ \t]*/[ \t]*jenkins(?:[ \t]*_[ \t]*|[ \t]+)home"
+    r"(?=[ \t]*(?:/|[\"']|$))",
+    re.I | re.M,
+)
+VOLUME_DATA_PATH = re.compile(
+    r"(/var/lib/docker/volumes/jenkins_home)[ \t]*/[ \t]*(?:_[ \t]*)?data\b",
+    re.I,
+)
 
 
 def normalize_ocr(text: str) -> str:
@@ -88,6 +97,8 @@ def normalize_ocr(text: str) -> str:
     # The shared OCR modes can insert empty lines between a field and its value.
     text = "\n".join(line for line in TIMESTAMP.sub("", text).splitlines() if line.strip())
     text = GITHUB_REPO_URL.sub(r"https://github.com/\1/\2", text)
+    text = JENKINS_HOME_PATH.sub(r"\1/jenkins_home", text)
+    text = VOLUME_DATA_PATH.sub(r"\1/_data", text)
     text = APP_JAR_PREFIX.sub("java-maven-app", text)
     text = JAR_CONTINUATION.sub(lambda m: next(x for x in m.groups() if x), text)
     return JAR_VERSION_ZERO.sub(lambda m: m[1] + m[2].translate(str.maketrans("@©®", "000")), text)
@@ -100,8 +111,12 @@ def evidence_problems(check: dict, text: str, username: str) -> list[str]:
 def evaluate(check: dict, text: str, username: str) -> tuple[list[str], str]:
     normalized = normalize_ocr(text)
     problems = grader.evidence_problems(check, normalized, username)
-    if problems or check["filename"] != "task5_maven_test_console.png":
+    if problems:
         return problems, ""
+    if check["filename"] == "task3_downstream_trigger.png":
+        return [], "verify that Trigger only if build is stable is selected"
+    if check["filename"] != "task5_maven_test_console.png":
+        return [], ""
     # OCR passes occasionally disagree about the same numerical summary. A
     # report cannot skip or fail more tests than it ran. Flag plausible
     # contradictions for a person to resolve instead of discarding a clear pass.

@@ -111,15 +111,15 @@
         },
         {
           "label": "Secrets directory present in the volume listing",
-          "pattern": "(?:^|[ \\t])secrets(?=[ \\t\\r\\n]|$)"
+          "pattern": "(?:^|[ \\t|])[\"']?secrets[\"']?(?=[ \\t\\r\\n,;|]|$)"
         },
         {
           "label": "Secrets directory listing",
-          "pattern": "\\b(?:ls|[1i]s)[ \\t]+(?:-[a-z]+[ \\t]+)*/[^\\r\\n]{1,170}/secrets/?(?=[ \\t\\r\\n]|$)"
+          "pattern": "\\b(?:ls|[1i]s)[ \\t]+(?:-[a-z]+[ \\t]+)*[\"']?/[^\\r\\n\"']{1,170}/secrets/?[\"']?(?=[ \\t\\r\\n:;|]|$)"
         },
         {
           "label": "Initial administrator password filename in output",
-          "pattern": "(?:^|[ \\t])initialAdminPassword(?=[ \\t\\r\\n]|$)"
+          "pattern": "(?:^|[ \\t|])[\"']?initial[ \\t]*Admin[ \\t]*Password[\"']?(?=[ \\t\\r\\n,;|]|$)"
         }
       ]
     },
@@ -241,7 +241,7 @@
         },
         {
           "label": "Maven home installation path",
-          "pattern": "\\bMaven[ \\t]+home[ \\t]*:[ \\t]*/\\S+"
+          "pattern": "\\bMaven[ \\t]+home[ \\t]*:[ \\t]*(?:\\r?\\n[ \\t|]*)?/[a-z0-9_./-]+"
         },
         {
           "label": "Successful Jenkins result (Finished: SUCCESS)",
@@ -295,7 +295,7 @@
         },
         {
           "label": "Trigger only if build is stable option visible",
-          "pattern": "\\bTrigger[ \\t]+only[ \\t]+if[ \\t]+(?:the[ \\t]+)?build[ \\t]+is[ \\t]+stable\\b"
+          "pattern": "\\b(?:Trigger|Tigger|Tiger)[ \\t]+only[ \\t]+if[ \\t]+(?:the[ \\t]+)?build[ \\t]+is[ \\t]+stable\\b"
         }
       ]
     },
@@ -306,7 +306,7 @@
       "required": [
         {
           "label": "Upstream 1st-Job build cause",
-          "pattern": "\\bupstream[ \\t]+project[ \\t]+[\\\"']?1st-Job\\b"
+          "pattern": "\\bupstream[ \\t]+project[ \\t]*(?:\\n[ \\t|]*)?[\"'* \\t]*[1li]st[ \\t]*-[ \\t]*Job\\b"
         },
         {
           "label": "Node.js version output",
@@ -470,8 +470,8 @@
       "label": "Task 5: Maven packages the application JAR",
       "required": [
         {
-          "label": "Maven's JAR creation or repackaging output",
-          "pattern": "\\b(?:Building[ \\t]+jar|Replacing[ \\t]+main[ \\t]+artifact|Repackag(?:e|ing)[ \\t]+(?:main[ \\t]+)?artifact)[ \\t]*:?[ \\t]*[^\\r\\n]{0,240}(?:[ \\t]+|/|\\n[ \\t|]*)\\bjava-maven-app-[a-z0-9][a-z0-9_.+-]*[ \\t]*[.][ \\t]*jar(?![ \\t]*\\.[ \\t]*original\\b|[\\w.])"
+          "label": "JAR filename from Maven output or a file listing after packaging in the same console",
+          "pattern": "(?:\\b(?:Building[ \\t]+jar|Replacing[ \\t]+main[ \\t]+artifact|Repackag(?:e|ing)[ \\t]+(?:main[ \\t]+)?artifact)[ \\t]*:?[ \\t]*[^\\r\\n]{0,240}(?:[ \\t]+|/|\\n[ \\t|]*)\\bjava-maven-app-[a-z0-9][a-z0-9_.+-]*[ \\t]*[.][ \\t]*jar(?![ \\t]*\\.[ \\t]*original\\b|[\\w.])|\\bBuilding[ \\t]+jar[ \\t]*:[ \\t]*\\r?\\n[ \\t|]*[\"']?(?:/(?:[a-z0-9_.-]+[ \\t]*/){0,18})?target[ \\t]*/[ \\t]*\\bjava-maven-app-[a-z0-9][a-z0-9_.+-]*[ \\t]*[.][ \\t]*jar(?![ \\t]*\\.[ \\t]*original\\b|[\\w.])|\\b(?:Replacing[ \\t]+main[ \\t]+artifact[ \\t]+with[ \\t]+repackaged[ \\t]+archive|Repackaging[ \\t]+main[ \\t]+artifact)\\b[\\s\\S]{0,2200}^[ \\t|]*(?:-[rwxst-]{9}[ \\t]+[^\\r\\n]{0,175}[ \\t]+)?[\"']?(?:/(?:[a-z0-9_.-]+[ \\t]*/){0,18})?target[ \\t]*/[ \\t]*\\bjava-maven-app-[a-z0-9][a-z0-9_.+-]*[ \\t]*[.][ \\t]*jar(?![ \\t]*\\.[ \\t]*original\\b|[\\w.])[\"']?[ \\t|]*$)"
         },
         {
           "label": "Successful Maven package build",
@@ -559,7 +559,7 @@
         },
         {
           "label": "java-maven-app:1.0 image row",
-          "pattern": "^[ \\t|]*(?:(?:docker[.]io/)?library/)?java-maven-app(?:[ \\t]*:[ \\t]*|[ \\t]+)1[ \\t]*[.][ \\t]*(?:0|[oO@©®Øø])(?![\\w.])(?:[ \\t]+|\\n[ \\t|]*)(?:(?:sha[ \\t]*256[ \\t]*:[ \\t]*)?[a-z0-9]{8,64}(?=[ \\t\\r\\n]|$)|[0-9]+(?:[.,][0-9]+)?[ \\t]*(?:B|KB|MB|GB)\\b)"
+          "pattern": "(?:^[ \\t|]*(?:(?:docker[.]io/)?library/)?java-maven-app(?:[ \\t]*:[ \\t]*|[ \\t]+)1[ \\t]*[.][ \\t]*(?:0|[oO@©®Øø])(?![\\w.])(?:[ \\t]+|\\n[ \\t|]*)(?:(?:sha[ \\t]*256[ \\t]*:[ \\t]*)?[a-z0-9]{8,64}(?=[ \\t\\r\\n]|$)|[0-9]+(?:[.,][0-9]+)?[ \\t]*(?:B|KB|MB|GB)\\b)|^[ \\t|]*(?:[lIj][ \\t]*(?=java-maven-app))?java-maven-app[ \\t]*:[ \\t]*(?:1|[lI])[ \\t]*[.][ \\t]*(?:0|[oO@©®])(?![\\w.])[ \\t]+[a-f0-9ilo'’¢@©]{5,24}[ \\t]+[0-9]+(?:[.,][0-9]+)?[ \\t]*(?:B|KB|MB|GB)\\b)"
         }
       ]
     },
@@ -582,7 +582,7 @@
         },
         {
           "label": "Published 1.0 tag",
-          "pattern": "(?<![\\w.:])1[ \\t]*[.][ \\t]*0(?![\\w.])"
+          "pattern": "(?:(?<![\\w.:])(?:1|[lI])[ \\t]*[.][ \\t]*(?:0|[oO@©®])(?![\\w.])|\\A(?=[\\s\\S]*(?:\\bhub\\.docker\\.com[ \\t]*/[ \\t]*(?:r|repository[ \\t]*/[ \\t]*docker)[ \\t]*/[ \\t]*[a-z0-9][a-z0-9_.-]{0,127}[ \\t]*/[ \\t]*java-maven-app(?![a-z0-9_.-])|\\bRepositories[^\\r\\n]{0,30}(?:>|»|/)[ \\t]*java-maven-app(?![a-z0-9_.-])(?:[ \\t]+(?:>|»|/)[ \\t]*Tags)?))(?=[\\s\\S]*\\b(?:Filter[ \\t]+tags|Last[ \\t]+pushed|Image[ \\t]+Management|OS[ \\t]*/[ \\t]*ARCH)\\b)[\\s\\S]*?^[ \\t|]*(?:[@©®][ \\t]*[lI1][ \\t]*[.,]?[ \\t]*[oO@0][ \\t]+)?docker[ \\t]+pull[ \\t]+[a-z0-9][a-z0-9_.-]{0,127}[ \\t]*/[ \\t]*java-maven-app[ \\t]*:[ \\t]*(?:1|[lI])[ \\t]*[.][ \\t]*(?:0|[oO@©®])(?![\\w.]))"
         }
       ]
     },
@@ -597,7 +597,7 @@
         },
         {
           "label": "Tag 1.0 digest produced after the matching Nexus push",
-          "pattern": "(?:\\b(?:docker|decker)[ \\t]+(?:image[ \\t]+)?push[ \\t]+(?:\\[[a-f0-9:]+\\]|(?:[0-9]{1,3}[ \\t]*[.,][ \\t]*){3}[0-9]{1,3}|[a-z0-9][a-z0-9.-]{0,251})[ \\t]*:[ \\t]*8007[ \\t]*/[ \\t]*java-maven-app[ \\t]*:[ \\t]*1[ \\t]*[.][ \\t]*(?:0|[oO@©®Øø])(?![\\w.])(?=[ \\t\\r\\n]|$)|\\bThe[ \\t]+push[ \\t]+refers[ \\t]+to[ \\t]+repository[ \\t]*\\[[ \\t]*(?:\\[[a-f0-9:]+\\]|(?:[0-9]{1,3}[ \\t]*[.,][ \\t]*){3}[0-9]{1,3}|[a-z0-9][a-z0-9.-]{0,251})[ \\t]*:[ \\t]*8007[ \\t]*/[ \\t]*java-maven-app[ \\t]*\\])[^\\r\\n]*\\r?\\n(?:(?![ \\t|]*\\+?[ \\t]*(?:(?:docker|decker)[ \\t]+(?:image[ \\t]+)?push\\b|The[ \\t]+push[ \\t]+refers[ \\t]+to[ \\t]+repository\\b|Finished[ \\t]*:))[^\\r\\n]{0,520}\\r?\\n){0,85}^[ \\t|]*(?:1[ \\t]*[.][ \\t]*(?:0|[oO@©®Øø])(?![\\w.]))[ \\t]*:[ \\t]*digest[ \\t]*:[ \\t]*sha[ \\t]*2[5s]6[ \\t]*:[ \\t]*(?:[a-f0-9ilo][ \\t]*){8,64}(?=[ \\t\\r\\n]|$)"
+          "pattern": "(?:\\b(?:docker|decker)[ \\t]+(?:image[ \\t]+)?push[ \\t]+(?:\\[[a-f0-9:]+\\]|(?:[0-9]{1,3}[ \\t]*[.,][ \\t]*){3}[0-9]{1,3}|[a-z0-9][a-z0-9.-]{0,251})[ \\t]*:[ \\t]*8007[ \\t]*/[ \\t]*java-maven-app[ \\t]*:[ \\t]*1[ \\t]*[.][ \\t]*(?:0|[oO@©®Øø])(?![\\w.])(?=[ \\t\\r\\n]|$)|\\bThe[ \\t]+push[ \\t]+refers[ \\t]+to[ \\t]+repository[ \\t]*\\[[ \\t]*(?:\\[[a-f0-9:]+\\]|(?:[0-9]{1,3}[ \\t]*[.,][ \\t]*){3}[0-9]{1,3}|[a-z0-9][a-z0-9.-]{0,251})[ \\t]*:[ \\t]*8007[ \\t]*/[ \\t]*java-maven-app[ \\t]*\\])[^\\r\\n]*\\r?\\n(?:(?![ \\t|]*\\+?[ \\t]*(?:(?:docker|decker)[ \\t]+(?:image[ \\t]+)?push\\b|The[ \\t]+push[ \\t]+refers[ \\t]+to[ \\t]+repository\\b|Finished[ \\t]*:))[^\\r\\n]{0,520}\\r?\\n){0,85}^[ \\t|]*(?:1[ \\t]*[.][ \\t]*(?:0|[oO@©®Øø])(?![\\w.]))[ \\t]*:[ \\t]*digest[ \\t]*:[ \\t]*sha[ \\t]*2[5s]6[ \\t]*:[ \\t]*(?:[a-f0-9ilos][ \\t]*){8,64}(?=[ \\t\\r\\n:;,|@©¢]|$)"
         },
         {
           "label": "Successful Jenkins result (Finished: SUCCESS)",
@@ -634,7 +634,7 @@
         },
         {
           "label": "Tag 1.0 in the repository",
-          "pattern": "(?:\\btags\\b|\\bBtags\\b)[\\s\\S]{0,160}(?<![\\w.:])1[ \\t]*[.][ \\t]*(?:0|[oO@©®Øø])(?![\\w.])"
+          "pattern": "(?:(?:\\b(?:B|S)?tags\\b)[\\s\\S]{0,160}(?<![\\w.:])(?:1|[lI])[ \\t]*[.][ \\t]*(?:0|[oO@©®])(?![\\w.])|\\bjava-maven-app[ \\t]*/[ \\t]*tags[ \\t]*/[ \\t]*(?:1|[lI])[ \\t]*[.][ \\t]*(?:0|[oO@©®])(?![\\w.]))"
         }
       ]
     }
