@@ -1,0 +1,144 @@
+"""Regression checks using synthetic OCR, not student submissions."""
+import json
+from pathlib import Path
+import re
+import unittest
+
+import grade as lab
+
+DIR = Path(__file__).resolve().parent
+RUBRIC = lab.grader.load_rubric(DIR / "criteria.json")
+CHECKS = {check["filename"]: check for check in RUBRIC["screenshots"]}
+FIXTURES = json.loads((DIR / "lab13-ocr.json").read_text(encoding="utf-8"))
+USER = "student-name"
+
+
+class Lab13CriteriaTest(unittest.TestCase):
+    def evaluate(self, name, text=None):
+        return lab.evaluate(CHECKS[name], text if text is not None else FIXTURES["console"][name], USER)
+
+    def test_all_required_cases_have_a_passing_fixture(self):
+        self.assertEqual(RUBRIC["screenshot_count"], 19)
+        self.assertEqual(RUBRIC["solution_pdf"], "Lab13_Solution.pdf")
+        self.assertEqual(list(CHECKS), list(FIXTURES["console"]))
+        for name in CHECKS:
+            with self.subTest(name=name):
+                problems, review = self.evaluate(name)
+                self.assertEqual(problems, [])
+                self.assertEqual(bool(review), bool(CHECKS[name].get("review")))
+
+    def test_pipeline_overview_alternatives_are_reviewed(self):
+        self.assertEqual(set(FIXTURES["overview"]), {name for name, c in CHECKS.items() if "overview" in c})
+        for name, text in FIXTURES["overview"].items():
+            with self.subTest(name=name):
+                for requirement in CHECKS[name]["overview"]["required"]:
+                    re.compile(requirement["pattern"])
+                problems, review = self.evaluate(name, text)
+                self.assertEqual(problems, [])
+                self.assertTrue(review)
+                self.assertTrue(self.evaluate(name, text.replace("student-name@ubuntu", "other-user@ubuntu"))[0])
+
+    def test_student_scm_url_and_branch(self):
+        name = "task1_pipeline_scm_config.png"
+        text = FIXTURES["console"][name]
+        self.assertFalse(self.evaluate(name, text.replace("student-name/", "STUDENT - NAME / "))[0])
+        self.assertTrue(self.evaluate(name, text.replace("student-name/", "WaqasSaleem47/"))[0])
+        self.assertTrue(self.evaluate(name, text.replace("*/jenkins-jobs", "*/main"))[0])
+
+    def test_missing_jenkinsfile_distinct_from_checkout_failure(self):
+        name = "task1_missing_jenkinsfile.png"
+        text = FIXTURES["console"][name]
+        self.assertTrue(self.evaluate(name, text.replace("Unable to find Jenkinsfile", "Failed to fetch"))[0])
+        self.assertTrue(self.evaluate(name, text.replace("Finished: FAILURE", "Finished: SUCCESS"))[0])
+
+    def test_github_editor_is_not_a_committed_root_file(self):
+        name = "task1_jenkinsfile_on_github.png"
+        text = FIXTURES["console"][name]
+        uncommitted = text.replace("/blob/", "/new/").replace("Code   Blame   Raw", "Edit Preview Commit changes")
+        self.assertTrue(self.evaluate(name, uncommitted)[0])
+        nested = text.replace("jenkins-jobs/Jenkinsfile", "jenkins-jobs/ci/Jenkinsfile").replace("java-maven-app / Jenkinsfile", "java-maven-app / ci / Jenkinsfile")
+        self.assertTrue(self.evaluate(name, nested)[0])
+
+    def test_post_failure_requires_the_test_error_and_a_skipped_deploy(self):
+        name = "task2_post_failure.png"
+        text = FIXTURES["console"][name]
+        for wrong in (
+            text.replace("ERROR: Forcing failure in test stage", "ERROR: docker failed"),
+            text.replace('Stage "Deploy" skipped due to earlier failure(s)', 'Stage "Deploy" failed'),
+            FIXTURES["console"]["task2_post_success.png"],
+            FIXTURES["overview"]["task2_post_success.png"],
+        ):
+            with self.subTest(output=wrong):
+                self.assertTrue(self.evaluate(name, wrong)[0])
+
+    def test_parity_uses_the_current_url_before_history_numbers(self):
+        name = "task3_build_even.png"
+        text = FIXTURES["console"][name]
+        self.assertFalse(self.evaluate(name, text + "\nBuild History\n#13\n#12")[0])
+        self.assertTrue(self.evaluate(name, text.replace("/14/console", "/15/console"))[0])
+        self.assertIsNone(lab.visible_build_number("#13\n#12\nBuild time: 4s"))
+        self.assertIsNone(lab.visible_build_number("App version 1.3.0\n[INFO] 20 files"))
+        self.assertEqual(lab.visible_build_number("Dashboard > my-pipeline › #24\n#23\n#22".replace("›", ">")), 24)
+
+    def test_odd_run_must_skip_build_not_test(self):
+        name = "task3_build_odd.png"
+        text = FIXTURES["console"][name]
+        self.assertTrue(self.evaluate(name, text.replace("/15/console", "/14/console"))[0])
+        self.assertTrue(self.evaluate(name, text.replace('Stage "Build" skipped', 'Stage "Test" skipped'))[0])
+        self.assertTrue(self.evaluate(name, text.replace('Stage "Build" skipped due to when conditional', "building the application..."))[0])
+
+    def test_audit_redacts_ambiguous_credentials_without_repeating_values(self):
+        name = "task4_environment_credentials_console.png"
+        text = FIXTURES["console"][name]
+        self.assertTrue(lab.credential_visible(text))  # Generic label could contain a password.
+        self.assertFalse(lab.credential_visible(text.replace("lab-docker-user", "****")))
+        self.assertTrue(self.evaluate(name, text.replace("****", "synthetic-unmasked-value"))[0])
+        self.assertTrue(self.evaluate(name, text.replace("Docker Hub credentials lab-docker-user", ""))[0])
+        self.assertNotIn("synthetic-unmasked-value", str(self.evaluate(name, text.replace("****", "synthetic-unmasked-value"))))
+
+    def test_scoped_password_requires_a_mask(self):
+        name = "task4_with_credentials_console.png"
+        text = FIXTURES["console"][name]
+        self.assertFalse(lab.credential_visible(text))
+        self.assertFalse(self.evaluate(name, text.replace("****", "* * ✱ *"))[0])
+        self.assertFalse(self.evaluate(name, text + "\nDocker Hub password: ***")[0])
+        unsafe = text + "\nDocker Hub password: ****synthetic-unmasked-value"
+        self.assertTrue(lab.credential_visible(unsafe))
+        self.assertTrue(self.evaluate(name, unsafe)[0])
+
+    def test_maven_matches_the_tool_name_and_packaged_jar(self):
+        tool = "task5_maven_tool_config.png"
+        package = "task5_maven_package_console.png"
+        self.assertTrue(self.evaluate(tool, FIXTURES["console"][tool].replace("Name\nMaven", "Name\nmaven-3"))[0])
+        text = FIXTURES["console"][package]
+        self.assertFalse(self.evaluate(package, text.replace("1.1.0-SNAPSHOT.jar", "1.1.7. jar"))[0])
+        self.assertTrue(self.evaluate(package, text.replace("mvn package", "mvn test"))[0])
+        self.assertTrue(self.evaluate(package, text.replace("target/", "old/"))[0])
+        self.assertTrue(self.evaluate(package, text.replace("BUILD SUCCESS", "BUILD FAILURE"))[0])
+
+    def test_form_selected_version_not_the_description_values(self):
+        name = "task6_build_parameters.png"
+        text = FIXTURES["console"][name]
+        self.assertFalse(self.evaluate(name, text.replace("VERSION 1.2.0\nSelect the deployment Version", "VERSION\nSelect the deployment Version\n1.2.0"))[0])
+        self.assertTrue(self.evaluate(name, text.replace("VERSION 1.2.0", "VERSION 1.3.0"))[0])
+        self.assertTrue(self.evaluate(name, text.replace("EXEC_TESTS", "executeTests"))[0])
+
+    def test_parameters_are_used_even_when_the_test_stage_is_skipped(self):
+        enabled = "task6_tests_enabled_console.png"
+        skipped = "task6_tests_skipped_console.png"
+        for name in (enabled, skipped):
+            with self.subTest(name=name):
+                self.assertTrue(self.evaluate(name, FIXTURES["console"][name].replace("Target: 1.1.0", "Target: 1.3.0"))[0])
+        self.assertTrue(self.evaluate(enabled, FIXTURES["console"][skipped])[0])
+        self.assertTrue(self.evaluate(skipped, FIXTURES["console"][enabled])[0])
+
+    def test_groovy_run_needs_the_build_app_output_and_success(self):
+        name = "task7_groovy_pipeline_console.png"
+        text = FIXTURES["console"][name]
+        self.assertTrue(self.evaluate(name, text.replace("App 1.1.0...", "App 1.3.0..."))[0])
+        self.assertTrue(self.evaluate(name, text.replace("Finished: SUCCESS", "Finished: FAILURE"))[0])
+        self.assertTrue(self.evaluate(name, FIXTURES["console"]["task6_tests_enabled_console.png"])[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

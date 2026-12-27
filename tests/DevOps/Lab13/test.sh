@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Usage: bash tests/DevOps/Lab13/test.sh SUBMISSION TOTAL_MARKS [GITHUB_USERNAME]
+# Inspect evidence only. Do not run Jenkins or submitted code.
+lab_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+exec python3 "$lab_dir/grade.py" "$@"

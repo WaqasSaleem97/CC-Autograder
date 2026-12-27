@@ -199,7 +199,7 @@ def duplicate_status(image: Path, peers: list[Path]) -> str:
     return "near" if near else ""
 
 
-def run_ocr(image: Path, destination: Path) -> str:
+def run_ocr(image: Path, destination: Path, *, needs_redaction=None) -> str:
     # Keep the raw text in the temporary grading file. Write the persistent
     # audit copy ourselves so the shared helper never saves it unredacted there.
     audit_directory = os.environ.get("OCR_AUDIT_DIR", "").strip()
@@ -212,11 +212,12 @@ def run_ocr(image: Path, destination: Path) -> str:
         raise RuntimeError("Trusted OCR helper failed; no marks were changed")
     text = destination.read_text(encoding="utf-8", errors="replace")
     if audit_directory:
+        needs_redaction = needs_redaction or credential_visible
         audit_output = Path(audit_directory) / destination.name
         audit_output.parent.mkdir(parents=True, exist_ok=True)
         audit_text = (
             "[REDACTED: OCR contained a visible credential. Inspect the image privately.]\n"
-            if credential_visible(text) else text
+            if needs_redaction(text) else text
         )
         audit_output.write_text(audit_text, encoding="utf-8")
     return text
@@ -237,7 +238,8 @@ def pdf_problem(path: Path, submission: Path) -> str:
     return "" if valid else "invalid, empty or encrypted PDF"
 
 
-def grade(submission: Path, total: Decimal, username: str, rubric: dict) -> dict:
+def grade(submission: Path, total: Decimal, username: str, rubric: dict,
+          *, evaluate=None, read_ocr=None) -> dict:
     if not submission.is_dir():
         return {"score": 0, "feedback": "Required submission directory is missing"}
     submission = submission.resolve()
@@ -252,6 +254,7 @@ def grade(submission: Path, total: Decimal, username: str, rubric: dict) -> dict
     review_items = []
     review_count = 0
     passed = 0
+    read_ocr = read_ocr or run_ocr
 
     try:
         requested_jobs = int(os.environ.get("OCR_JOBS", "4"))
@@ -287,19 +290,26 @@ def grade(submission: Path, total: Decimal, username: str, rubric: dict) -> dict
                 if duplicates[name] == "exact":
                     early_problems[name] = "exact duplicate of another student's same task"
                     continue
-                pending[name] = pool.submit(run_ocr, image, Path(temporary) / (Path(name).stem + ".txt"))
+                pending[name] = pool.submit(read_ocr, image, Path(temporary) / (Path(name).stem + ".txt"))
 
             for index, check in enumerate(checks):
                 name = check["filename"]
-                problems = [early_problems[name]] if name in early_problems else evidence_problems(
-                    check, pending[name].result(), username,
-                )
+                visual_review = ""
+                if name in early_problems:
+                    problems = [early_problems[name]]
+                elif evaluate is None:
+                    problems = evidence_problems(check, pending[name].result(), username)
+                else:
+                    problems, visual_review = evaluate(check, pending[name].result(), username)
                 accepted = not problems
                 if accepted:
                     passed += 1
+                    review_reasons = [visual_review] if visual_review else []
                     if duplicates.get(name) == "near":
+                        review_reasons.append("visually near-duplicate same-task evidence")
+                    if review_reasons:
                         review_count += 1
-                        message = "manual review required - visually near-duplicate same-task evidence (provisional credit)"
+                        message = "manual review required - " + ", ".join(review_reasons) + " (provisional credit)"
                     else:
                         message = "passed"
                 else:
@@ -332,9 +342,10 @@ def grade(submission: Path, total: Decimal, username: str, rubric: dict) -> dict
     }
 
 
-def main() -> int:
+def main(*, rubric_path: Path | None = None, evaluate=None, read_ocr=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("rubric", type=Path)
+    if rubric_path is None:
+        parser.add_argument("rubric", type=Path)
     parser.add_argument("submission", type=Path)
     parser.add_argument("total_marks")
     parser.add_argument("github_username", nargs="?")
@@ -346,10 +357,10 @@ def main() -> int:
         for command in ("git", "tesseract", "pdfinfo"):
             if not shutil.which(command):
                 raise RuntimeError(f"Required grading tool is missing: {command}")
-        rubric = load_rubric(args.rubric)
+        rubric = load_rubric(rubric_path if rubric_path is not None else args.rubric)
         provided = args.github_username or os.environ.get("STUDENT_GITHUB_USERNAME", "")
         username = normalize_username(provided) if provided else detect_username(args.submission)
-        result = grade(args.submission, total, username, rubric)
+        result = grade(args.submission, total, username, rubric, evaluate=evaluate, read_ocr=read_ocr)
     except Exception as error:
         # Nonzero exit is deliberate: the workflow reports NOT GRADED for an
         # infrastructure/trusted-code error instead of assigning zero marks.

@@ -1,0 +1,542 @@
+{
+  "lab": 13,
+  "source": "https://github.com/WaqasSaleem97/DevOps_F26/blob/bccd533d9f044c0b6c561f56ee0bc2276230c7d2/Labs/Lab13/README.md",
+  "source_readme_blob": "4d629a76715ecc80734450379309218d62d57444",
+  "screenshot_count": 19,
+  "solution_pdf": "Lab13_Solution.pdf",
+  "instructor_reference_git_blobs": [
+    "6f197fa86fd5fd93cc813904d37bbba55f90bf1e",
+    "873cc1b4aac672466280614346d622855f58f8e7",
+    "283d32510fdb34305f6e41459b78c6777f3b3f18",
+    "44fd393c3a623fff455affc98d1f1c7da067f544",
+    "56a433e25ca17ddd3e49f780cf923744578c6314",
+    "882186a83428b5dd4ad06d062a2de5dae3e0a315",
+    "d35c12315ecdd03f6d6b27fad450b60d277fb7ca",
+    "f382b0decb2c63043737ca811113f98366406d9f",
+    "902fe84f3a3a8a427f523baebfe46b76d8f1034f",
+    "d935fdbb588a515f8e08d26eb5090fb0e15974d6"
+  ],
+  "screenshots": [
+    {
+      "filename": "task1_pipeline_script_sandbox.png",
+      "label": "Hello World script with the Groovy Sandbox",
+      "required": [
+        {
+          "label": "Inline Pipeline script definition",
+          "pattern": "\\bPipeline[ \\t]+script\\b(?![ \\t]+from[ \\t]+SCM)"
+        },
+        {
+          "label": "Hello World sample echo",
+          "pattern": "\\becho[ \\t]*(?:\\([ \\t]*)?[\"']?[ \\t]*Hello[ \\t]*,?[ \\t]+World\\b"
+        },
+        {
+          "label": "Use Groovy Sandbox option",
+          "pattern": "\\bUse[ \\t]+Groovy[ \\t]+Sandbox\\b"
+        }
+      ],
+      "review": "verify that Use Groovy Sandbox is checked"
+    },
+    {
+      "filename": "task1_pipeline_scm_config.png",
+      "label": "Git URL and jenkins-jobs branch in Pipeline SCM",
+      "required": [
+        {
+          "label": "Git repository URL field",
+          "pattern": "\\bRepository[ \\t]+URL\\b"
+        },
+        {
+          "label": "Java Maven app GitHub URL",
+          "pattern": "\\bgithub\\.com/[a-z0-9-]+/java-maven-app(?:\\.git)?(?=$|[^a-z0-9._-])"
+        },
+        {
+          "label": "jenkins-jobs in the Branch Specifier field",
+          "pattern": "\\bBranch[ \\t]+Specifier\\b[^\\n]{0,120}(?:\\n[ \\t|]*)?[ \\t]*(?:\\*[ \\t]*/[ \\t]*)?jenkins-jobs\\b"
+        }
+      ],
+      "student_fork": true
+    },
+    {
+      "filename": "task1_missing_jenkinsfile.png",
+      "label": "First build failed because Jenkinsfile was missing",
+      "required": [
+        {
+          "label": "Unable to find Jenkinsfile error",
+          "pattern": "\\bERROR[ \\t]*:[ \\t]*Unable[ \\t]+to[ \\t]+find[ \\t]+Jenkinsfile\\b"
+        },
+        {
+          "label": "Failed Jenkins result",
+          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Successful Jenkins result",
+          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*SUCCESS\\b[ \\t|]*$"
+        }
+      ]
+    },
+    {
+      "filename": "task1_jenkinsfile_on_github.png",
+      "label": "Committed root Jenkinsfile on jenkins-jobs",
+      "required": [
+        {
+          "label": "jenkins-jobs branch",
+          "pattern": "\\bjenkins-jobs\\b"
+        },
+        {
+          "label": "Committed root Jenkinsfile on GitHub",
+          "pattern": "(?:/blob/jenkins-jobs/Jenkinsfile(?=$|[\\s?#])|\\bjava-maven-app[ \\t]*/[ \\t]*Jenkinsfile\\b[\\s\\S]{0,380}\\b(?:Blame|Raw|History)\\b)"
+        },
+        {
+          "label": "Build stage in the source",
+          "pattern": "\\bstage[ \\t]*\\([ \\t]*[\"']?Build[\"']?[ \\t]*\\)"
+        },
+        {
+          "label": "Test stage in the source",
+          "pattern": "\\bstage[ \\t]*\\([ \\t]*[\"']?Test[\"']?[ \\t]*\\)"
+        },
+        {
+          "label": "Deploy stage in the source",
+          "pattern": "\\bstage[ \\t]*\\([ \\t]*[\"']?Deploy[\"']?[ \\t]*\\)"
+        }
+      ]
+    },
+    {
+      "filename": "task1_pipeline_success.png",
+      "label": "Successful checkout, Build, Test and Deploy",
+      "required": [
+        {
+          "label": "Build stage printed its application message",
+          "pattern": "^[ \\t|]*building[ \\t]+the[ \\t]+application\\b"
+        },
+        {
+          "label": "Test stage printed its application message",
+          "pattern": "^[ \\t|]*testing[ \\t]+the[ \\t]+application\\b"
+        },
+        {
+          "label": "Deploy stage printed its application message",
+          "pattern": "^[ \\t|]*deploying[ \\t]+the[ \\t]+application\\b"
+        },
+        {
+          "label": "Successful Jenkins result",
+          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*SUCCESS\\b[ \\t|]*$"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Failed Jenkins result",
+          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+        }
+      ],
+      "overview": {
+        "required": [
+          {
+            "label": "Jenkins Pipeline Overview or stage graph",
+            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$"
+          },
+          {
+            "label": "Checkout SCM and the Build, Test and Deploy stages",
+            "pattern": "\\bCheckout[ \\t]+SCM\\b[\\s\\S]{0,420}\\bBuild\\b[\\s\\S]{0,220}\\bTest\\b[\\s\\S]{0,220}\\bDeploy\\b"
+          }
+        ],
+        "review": "verify that checkout and all three stages succeeded in the graph"
+      }
+    },
+    {
+      "filename": "task2_post_success.png",
+      "label": "Always and success actions after a successful run",
+      "required": [
+        {
+          "label": "The always action printed Pipeline finished",
+          "pattern": "^[ \\t|]*Pipeline[ \\t]+finished\\b"
+        },
+        {
+          "label": "The success action printed Pipeline succeeded",
+          "pattern": "^[ \\t|]*Pipeline[ \\t]+succeeded\\b"
+        },
+        {
+          "label": "Successful Jenkins result",
+          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*SUCCESS\\b[ \\t|]*$"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Failed Jenkins result",
+          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+        }
+      ],
+      "overview": {
+        "required": [
+          {
+            "label": "Jenkins Pipeline Overview or stage graph",
+            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$"
+          },
+          {
+            "label": "Checkout SCM and the Build, Test and Deploy stages",
+            "pattern": "\\bCheckout[ \\t]+SCM\\b[\\s\\S]{0,420}\\bBuild\\b[\\s\\S]{0,220}\\bTest\\b[\\s\\S]{0,220}\\bDeploy\\b"
+          },
+          {
+            "label": "Post Actions section",
+            "pattern": "\\bPost[ \\t]+Actions\\b"
+          },
+          {
+            "label": "Always action in Post Actions",
+            "pattern": "\\b(?:always[ \\t]+block|pipeline[ \\t]+finished)\\b"
+          },
+          {
+            "label": "Success action in Post Actions",
+            "pattern": "\\b(?:success[ \\t]+block|pipeline[ \\t]+succeeded)\\b"
+          }
+        ],
+        "review": "verify a successful build with the always and success post actions"
+      }
+    },
+    {
+      "filename": "task2_post_failure.png",
+      "label": "Test failure, skipped Deploy, and both failure post actions",
+      "required": [
+        {
+          "label": "Intentional Test failure message",
+          "pattern": "\\bForcing[ \\t]+failure[ \\t]+in[ \\t]+test[ \\t]+stage\\b"
+        },
+        {
+          "label": "Deploy skipped after the failure",
+          "pattern": "\\bStage[ \\t]+[\"']?Deploy[\"']?[ \\t]+(?:was[ \\t]+)?skipped[ \\t]+due[ \\t]+to[ \\t]+earlier[ \\t]+failures?\\b"
+        },
+        {
+          "label": "The always action printed Pipeline finished",
+          "pattern": "^[ \\t|]*Pipeline[ \\t]+finished\\b"
+        },
+        {
+          "label": "The failure action printed Pipeline failed",
+          "pattern": "^[ \\t|]*Pipeline[ \\t]+failed\\b"
+        },
+        {
+          "label": "Failed Jenkins result",
+          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Successful Jenkins result",
+          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*SUCCESS\\b[ \\t|]*$"
+        }
+      ],
+      "overview": {
+        "required": [
+          {
+            "label": "Jenkins Pipeline Overview or stage graph",
+            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$"
+          },
+          {
+            "label": "Checkout SCM and the Build, Test and Deploy stages",
+            "pattern": "\\bCheckout[ \\t]+SCM\\b[\\s\\S]{0,420}\\bBuild\\b[\\s\\S]{0,220}\\bTest\\b[\\s\\S]{0,220}\\bDeploy\\b"
+          },
+          {
+            "label": "Post Actions section",
+            "pattern": "\\bPost[ \\t]+Actions\\b"
+          },
+          {
+            "label": "Always action in Post Actions",
+            "pattern": "\\b(?:always[ \\t]+block|pipeline[ \\t]+finished)\\b"
+          },
+          {
+            "label": "Failure action in Post Actions",
+            "pattern": "\\b(?:failure[ \\t]+block|pipeline[ \\t]+failed)\\b"
+          }
+        ],
+        "review": "verify the failed Test stage, skipped Deploy stage, and always and failure post actions"
+      }
+    },
+    {
+      "filename": "task3_test_branch_condition.png",
+      "label": "Test skipped by the branch condition",
+      "required": [
+        {
+          "label": "Test stage skipped by its when condition",
+          "pattern": "\\b(?:Stage[ \\t]+)?[\"']?Test[\"']?[ \\t]+(?:was[ \\t]+)?skipped[ \\t]+(?:due[ \\t]+to|because[ \\t]+of)[ \\t]+(?:the[ \\t]+)?when[ \\t]+conditional\\b"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Test stage printed its application message",
+          "pattern": "^[ \\t|]*testing[ \\t]+the[ \\t]+application\\b"
+        },
+        {
+          "label": "Failed Jenkins result",
+          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+        }
+      ],
+      "overview": {
+        "required": [
+          {
+            "label": "Jenkins Pipeline Overview or stage graph",
+            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$"
+          },
+          {
+            "label": "Checkout SCM and the Build, Test and Deploy stages",
+            "pattern": "\\bCheckout[ \\t]+SCM\\b[\\s\\S]{0,420}\\bBuild\\b[\\s\\S]{0,220}\\bTest\\b[\\s\\S]{0,220}\\bDeploy\\b"
+          }
+        ],
+        "review": "verify that Test was skipped while Build and Deploy ran"
+      }
+    },
+    {
+      "filename": "task3_build_even.png",
+      "label": "Build ran on an even build number",
+      "required": [
+        {
+          "label": "Build stage printed its application message",
+          "pattern": "^[ \\t|]*building[ \\t]+the[ \\t]+application\\b"
+        }
+      ],
+      "build_parity": "even",
+      "forbidden": [
+        {
+          "label": "Build stage skipped by its when condition",
+          "pattern": "\\b(?:Stage[ \\t]+)?[\"']?Build[\"']?[ \\t]+(?:was[ \\t]+)?skipped[ \\t]+(?:due[ \\t]+to|because[ \\t]+of)[ \\t]+(?:the[ \\t]+)?when[ \\t]+conditional\\b"
+        },
+        {
+          "label": "Failed Jenkins result",
+          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+        }
+      ],
+      "overview": {
+        "required": [
+          {
+            "label": "Jenkins Pipeline Overview or stage graph",
+            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$"
+          },
+          {
+            "label": "Checkout SCM and the Build, Test and Deploy stages",
+            "pattern": "\\bCheckout[ \\t]+SCM\\b[\\s\\S]{0,420}\\bBuild\\b[\\s\\S]{0,220}\\bTest\\b[\\s\\S]{0,220}\\bDeploy\\b"
+          }
+        ],
+        "review": "verify that Build ran on the even-numbered run"
+      }
+    },
+    {
+      "filename": "task3_build_odd.png",
+      "label": "Build skipped on an odd build number",
+      "required": [
+        {
+          "label": "Build stage skipped by its when condition",
+          "pattern": "\\b(?:Stage[ \\t]+)?[\"']?Build[\"']?[ \\t]+(?:was[ \\t]+)?skipped[ \\t]+(?:due[ \\t]+to|because[ \\t]+of)[ \\t]+(?:the[ \\t]+)?when[ \\t]+conditional\\b"
+        }
+      ],
+      "build_parity": "odd",
+      "forbidden": [
+        {
+          "label": "Build stage printed its application message",
+          "pattern": "^[ \\t|]*building[ \\t]+the[ \\t]+application\\b"
+        },
+        {
+          "label": "Failed Jenkins result",
+          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+        }
+      ],
+      "overview": {
+        "required": [
+          {
+            "label": "Jenkins Pipeline Overview or stage graph",
+            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$"
+          },
+          {
+            "label": "Checkout SCM and the Build, Test and Deploy stages",
+            "pattern": "\\bCheckout[ \\t]+SCM\\b[\\s\\S]{0,420}\\bBuild\\b[\\s\\S]{0,220}\\bTest\\b[\\s\\S]{0,220}\\bDeploy\\b"
+          }
+        ],
+        "review": "verify that Build was skipped on the odd-numbered run"
+      }
+    },
+    {
+      "filename": "task4_version_console.png",
+      "label": "Build printed NEW_VERSION as 1.3.0",
+      "required": [
+        {
+          "label": "Build stage printed its application message",
+          "pattern": "^[ \\t|]*building[ \\t]+the[ \\t]+application\\b"
+        },
+        {
+          "label": "Build printed version: 1.3.0",
+          "pattern": "^[ \\t|]*version[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*3[ \\t]*\\.[ \\t]*0[ \\t|]*$"
+        }
+      ]
+    },
+    {
+      "filename": "task4_environment_credentials_console.png",
+      "label": "Environment binding output with a masked password",
+      "required": [
+        {
+          "label": "Two credential output lines with a masked password on the second line",
+          "pattern": "^[ \\t|]*Docker[ \\t]+Hub[ \\t]+credentials(?:[ \\t]*:[ \\t]*|[ \\t]+)\\S[^\\n]*\\n(?:(?![ \\t|]*Docker[ \\t]+Hub[ \\t]+credentials\\b)[^\\n]{0,350}\\n){0,10}^[ \\t|]*Docker[ \\t]+Hub[ \\t]+credentials(?:[ \\t]*:[ \\t]*|[ \\t]+)(?:\\*[ \\t]*){4,}[ \\t|]*$"
+        }
+      ],
+      "review": "verify that the two outputs are distinct and the password is masked"
+    },
+    {
+      "filename": "task4_with_credentials_console.png",
+      "label": "Scoped credentials output with a masked password",
+      "required": [
+        {
+          "label": "Build printed version: 1.3.0",
+          "pattern": "^[ \\t|]*version[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*3[ \\t]*\\.[ \\t]*0[ \\t|]*$"
+        },
+        {
+          "label": "Scoped Docker Hub username output",
+          "pattern": "^[ \\t|]*Docker[ \\t]+Hub[ \\t]+username[ \\t]*:[ \\t]*\\S"
+        },
+        {
+          "label": "Scoped Docker Hub password masked with stars",
+          "pattern": "^[ \\t|]*Docker[ \\t]+Hub[ \\t]+password[ \\t]*:[ \\t]*(?:\\*[ \\t]*){4,}[ \\t|]*$"
+        }
+      ],
+      "scoped_password": true
+    },
+    {
+      "filename": "task5_maven_tool_config.png",
+      "label": "Jenkins Maven installation named Maven",
+      "required": [
+        {
+          "label": "Jenkins Maven installation configuration",
+          "pattern": "\\bMaven[ \\t]+installations?\\b|\\bAdd[ \\t]+Maven\\b|\\bInstall[ \\t]+from[ \\t]+Apache\\b|\\bMAVEN_HOME\\b"
+        },
+        {
+          "label": "Tool Name is exactly Maven",
+          "pattern": "^[ \\t|]*Name[ \\t]*:?[ \\t]*(?:\\n[ \\t|]*)?Maven[ \\t|]*$"
+        }
+      ]
+    },
+    {
+      "filename": "task5_maven_package_console.png",
+      "label": "Maven package produced a JAR under target",
+      "required": [
+        {
+          "label": "mvn package command",
+          "pattern": "\\bmvn[ \\t]+package\\b"
+        },
+        {
+          "label": "Java app JAR under target/",
+          "pattern": "\\btarget[ \\t]*/[ \\t]*java-maven-app[ \\t]*-[ \\t]*[0-9][0-9a-z_.-]*[ \\t]*\\.[ \\t]*jar\\b"
+        },
+        {
+          "label": "Maven BUILD SUCCESS",
+          "pattern": "\\bBUILD[ \\t]+SUCCESS\\b"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Maven BUILD FAILURE",
+          "pattern": "\\bBUILD[ \\t]+FAILURE\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task6_build_parameters.png",
+      "label": "Build form with ENVIRONMENT, VERSION and EXEC_TESTS",
+      "required": [
+        {
+          "label": "Build with Parameters form",
+          "pattern": "\\bBuild[ \\t]+with[ \\t]+Parameters\\b|\\bThis[ \\t]+build[ \\t]+requires[ \\t]+parameters\\b"
+        },
+        {
+          "label": "ENVIRONMENT set to 1.1.0",
+          "pattern": "^[ \\t|]*ENVIRONMENT(?![A-Za-z0-9_])[ \\t]*:?[ \\t]*(?:\\n[ \\t|]*)?(?:Version[ \\t]+to[ \\t]+display[^\\n]*\\n[ \\t|]*)?1[ \\t]*\\.[ \\t]*1[ \\t]*\\.[ \\t]*0[ \\t]*(?:[vV▼⌄∨▾>][ \\t]*)?[| \\t]*$"
+        },
+        {
+          "label": "VERSION set to 1.2.0",
+          "pattern": "^[ \\t|]*VERSION(?![A-Za-z0-9_])[ \\t]*:?[ \\t]*(?:\\n[ \\t|]*)?(?:Select[ \\t]+the[ \\t]+deployment[ \\t]+version[^\\n]*\\n[ \\t|]*)?1[ \\t]*\\.[ \\t]*2[ \\t]*\\.[ \\t]*0[ \\t]*(?:[vV▼⌄∨▾>][ \\t]*)?[| \\t]*$"
+        },
+        {
+          "label": "EXEC_TESTS checkbox label",
+          "pattern": "\\bEXEC_TESTS\\b"
+        }
+      ],
+      "review": "verify the selected parameter values and that EXEC_TESTS is checked"
+    },
+    {
+      "filename": "task6_tests_enabled_console.png",
+      "label": "Test ran and Deploy printed the selected parameters",
+      "required": [
+        {
+          "label": "Test stage printed its application message",
+          "pattern": "^[ \\t|]*testing[ \\t]+the[ \\t]+application\\b"
+        },
+        {
+          "label": "Deploy printed version 1.2.0",
+          "pattern": "^[ \\t|]*Deploying[ \\t]+version[ \\t]+1[ \\t]*\\.[ \\t]*2[ \\t]*\\.[ \\t]*0(?=[ \\t|]*$)"
+        },
+        {
+          "label": "Deploy printed Target: 1.1.0",
+          "pattern": "^[ \\t|]*Target[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*1[ \\t]*\\.[ \\t]*0[ \\t|]*$"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Test skip line",
+          "pattern": "\\bStage[ \\t]+[\"']?Test[\"']?[ \\t]+(?:was[ \\t]+)?skipped\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task6_tests_skipped_console.png",
+      "label": "Test skipped and Deploy still printed the selected parameters",
+      "required": [
+        {
+          "label": "Test stage skipped by its when condition",
+          "pattern": "\\b(?:Stage[ \\t]+)?[\"']?Test[\"']?[ \\t]+(?:was[ \\t]+)?skipped[ \\t]+(?:due[ \\t]+to|because[ \\t]+of)[ \\t]+(?:the[ \\t]+)?when[ \\t]+conditional\\b"
+        },
+        {
+          "label": "Deploy printed version 1.2.0",
+          "pattern": "^[ \\t|]*Deploying[ \\t]+version[ \\t]+1[ \\t]*\\.[ \\t]*2[ \\t]*\\.[ \\t]*0(?=[ \\t|]*$)"
+        },
+        {
+          "label": "Deploy printed Target: 1.1.0",
+          "pattern": "^[ \\t|]*Target[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*1[ \\t]*\\.[ \\t]*0[ \\t|]*$"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Test stage printed its application message",
+          "pattern": "^[ \\t|]*testing[ \\t]+the[ \\t]+application\\b"
+        }
+      ]
+    },
+    {
+      "filename": "task7_groovy_pipeline_console.png",
+      "label": "Successful build running the loaded Groovy stage functions",
+      "required": [
+        {
+          "label": "buildApp printed App 1.1.0",
+          "pattern": "^[ \\t|]*App[ \\t]+1[ \\t]*\\.[ \\t]*1[ \\t]*\\.[ \\t]*0[ \\t]*(?:\\.[ \\t]*){0,4}[ \\t|]*$"
+        },
+        {
+          "label": "Build stage printed its application message",
+          "pattern": "^[ \\t|]*building[ \\t]+the[ \\t]+application\\b"
+        },
+        {
+          "label": "Test stage printed its application message",
+          "pattern": "^[ \\t|]*testing[ \\t]+the[ \\t]+application\\b"
+        },
+        {
+          "label": "Deploy printed version 1.2.0",
+          "pattern": "^[ \\t|]*Deploying[ \\t]+version[ \\t]+1[ \\t]*\\.[ \\t]*2[ \\t]*\\.[ \\t]*0(?=[ \\t|]*$)"
+        },
+        {
+          "label": "Successful Jenkins result",
+          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*SUCCESS\\b[ \\t|]*$"
+        }
+      ],
+      "forbidden": [
+        {
+          "label": "Test skip line",
+          "pattern": "\\bStage[ \\t]+[\"']?Test[\"']?[ \\t]+(?:was[ \\t]+)?skipped\\b"
+        },
+        {
+          "label": "Failed Jenkins result",
+          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+        }
+      ]
+    }
+  ]
+}
