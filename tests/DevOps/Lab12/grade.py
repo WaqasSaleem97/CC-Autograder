@@ -1,4 +1,5 @@
 """Lab 12 OCR normalization and audit redaction for the shared grader."""
+from functools import partial
 from pathlib import Path
 import re
 import sys
@@ -9,9 +10,6 @@ sys.path.insert(0, str(LAB_DIR.parent))
 import evidence_grader as grader
 
 
-SHARED_PROBLEMS = grader.evidence_problems
-SHARED_REDACTION = grader.credential_visible
-
 # Join OCR spaces around punctuation only in known Lab 12 names and paths.
 PUNCTUATION_NAMES = (
     "Pull-Repo", "1st-Job", "2nd-Job", "jenkins-jobs", "docker-hosted",
@@ -19,7 +17,7 @@ PUNCTUATION_NAMES = (
     "maven-3", "pom.xml", "build.xml", "changelog.xml", "docker.io",
     "hub.docker.com", "github.com", "pluginManager/installed",
     "pluginManager/available", "var/jenkins_home", "var/lib/docker/volumes",
-    "jenkins_home/_data", "jobs/Pull-Repo", "workspace/Pull-Repo",
+    "jenkins_home/_data", "jobs/Pull-Repo", "workspace/Pull-Repo", "jenkins/jenkins",
 )
 NORMALIZERS = tuple(
     (
@@ -53,6 +51,33 @@ DOCKER_LOGIN_SECRET = re.compile(
     r"""["']?([^\s"']+)""",
     re.I,
 )
+GITHUB_REPO_URL = re.compile(
+    r"\bhttps://github\.com[ \t]*/[ \t]*([a-z0-9_][a-z0-9_.-]*)"
+    r"[ \t]*/[ \t]*([a-z0-9_][a-z0-9_.-]*)",
+    re.I,
+)
+APP_JAR_PREFIX = re.compile(
+    r"\bjava[ \t]*-[ \t]*(?:\n[ \t]*)?(?:m{1,2}aven|naven)"
+    r"[ \t]*-[ \t]*(?:\n[ \t]*)?app(?=[ \t]*-)",
+    re.I,
+)
+JAR_CONTINUATION = re.compile(
+    r"(\bjava-maven-app[ \t]*-)[ \t]*\n[ \t]*(?=[0-9@©®])|"
+    r"(\bjava-maven-app-[a-z0-9_.+-]+[ \t]*\.)[ \t]*\n[ \t]*(?=jar\b)|"
+    r"(\btarget[ \t]*/)[ \t]*\n[ \t]*(?=java-maven-app-)",
+    re.I,
+)
+JAR_VERSION_ZERO = re.compile(
+    r"(\bjava-maven-app-)([0-9.@©®]+)(?=[-.])",
+    re.I,
+)
+SUREFIRE_COUNTS = re.compile(
+    r"\bTests[ \t\r\n]+run\s*[:,;]?\s*(\d+)[ \t]*,?\s+"
+    r"Failures\s*[:,;]?\s*(\d+|[o@©®ø])[ \t]*,?\s+"
+    r"Errors\s*[:,;]?\s*(\d+|[o@©®ø])[ \t]*,?\s+"
+    r"Skipped\s*[:,;]?\s*(\d+|[o@©®ø])(?!\w)",
+    re.I,
+)
 
 
 def normalize_ocr(text: str) -> str:
@@ -61,16 +86,35 @@ def normalize_ocr(text: str) -> str:
         text = pattern.sub(name, text)
     text = re.sub(r"\b(https?)[ \t]*:[ \t]*/[ \t]*/[ \t]*", r"\1://", text, flags=re.I)
     # The shared OCR modes can insert empty lines between a field and its value.
-    return "\n".join(line for line in TIMESTAMP.sub("", text).splitlines() if line.strip())
+    text = "\n".join(line for line in TIMESTAMP.sub("", text).splitlines() if line.strip())
+    text = GITHUB_REPO_URL.sub(r"https://github.com/\1/\2", text)
+    text = APP_JAR_PREFIX.sub("java-maven-app", text)
+    text = JAR_CONTINUATION.sub(lambda m: next(x for x in m.groups() if x), text)
+    return JAR_VERSION_ZERO.sub(lambda m: m[1] + m[2].translate(str.maketrans("@©®", "000")), text)
 
 
 def evidence_problems(check: dict, text: str, username: str) -> list[str]:
-    return SHARED_PROBLEMS(check, normalize_ocr(text), username)
+    return evaluate(check, text, username)[0]
+
+
+def evaluate(check: dict, text: str, username: str) -> tuple[list[str], str]:
+    normalized = normalize_ocr(text)
+    problems = grader.evidence_problems(check, normalized, username)
+    if problems or check["filename"] != "task5_maven_test_console.png":
+        return problems, ""
+    # OCR passes occasionally disagree about the same numerical summary. A
+    # report cannot skip or fail more tests than it ran. Flag plausible
+    # contradictions for a person to resolve instead of discarding a clear pass.
+    for count, *counts in SUREFIRE_COUNTS.findall(normalized):
+        nonpassing = sum(int(value) for value in counts if value.isdecimal())
+        if 0 < nonpassing <= int(count):
+            return [], "verify conflicting failure, error, or skip counts in the Maven test output"
+    return [], ""
 
 
 def credential_visible(text: str) -> bool:
     """Redact OCR audit text, without exposing the value or changing marks."""
-    if SHARED_REDACTION(text) or DOCKER_TOKEN.search(text):
+    if grader.credential_visible(text) or DOCKER_TOKEN.search(text):
         return True
     if BOOTSTRAP_CONTEXT.search(text) and BOOTSTRAP_SECRET.search(text):
         return True
@@ -85,10 +129,11 @@ def credential_visible(text: str) -> bool:
 
 
 def main() -> int:
-    grader.evidence_problems = evidence_problems
-    grader.credential_visible = credential_visible
-    sys.argv.insert(1, str(LAB_DIR / "criteria.json"))
-    return grader.main()
+    return grader.main(
+        rubric_path=LAB_DIR / "criteria.json",
+        evaluate=evaluate,
+        read_ocr=partial(grader.run_ocr, needs_redaction=credential_visible),
+    )
 
 
 if __name__ == "__main__":

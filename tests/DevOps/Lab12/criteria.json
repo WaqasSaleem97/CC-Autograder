@@ -80,7 +80,7 @@
         },
         {
           "label": "Running Jenkins container in the listing",
-          "pattern": "\\bjenkins[ \\t]*/[ \\t]*jenkins[ \\t]*:[ \\t]*lts\\b[\\s\\S]{0,180}\\bUp[ \\t]+(?:[0-9]|About\\b|Less\\b|a\\b|an\\b)"
+          "pattern": "\\bjenkins[ \\t]*/[ \\t]*jenkins[ \\t]*:[ \\t\\r\\n]*[l1i]ts\\b[\\s\\S]{0,195}\\bUp[ \\t]+(?:[0-9]|About\\b|Less\\b|a\\b|an\\b)"
         },
         {
           "label": "Published web port 8000 to 8080",
@@ -130,7 +130,7 @@
       "required": [
         {
           "label": "Jenkins address on host port 8000",
-          "pattern": "^[ \\t|│!?ⓘ©]*(?:(?:Not[ \\t]+secure|Insecure)[ \\t]+)?(?:https?://)?(?:\\[[0-9a-f:]+\\]|[a-z0-9][a-z0-9.-]{0,251})[ \\t]*:[ \\t]*8000(?=[/?# \\t\\r\\n]|$)"
+          "pattern": "(?<![a-z0-9.@-])(?:https?://)?(?:\\[[a-f0-9:]+\\]|(?:[0-9]{1,3}[ \\t]*[.,][ \\t]*){3}[0-9]{1,3}|[a-z0-9][a-z0-9.-]{0,251})[ \\t]*:[ \\t]*8000(?=[/?# \\t\\r\\n]|$)(?![ \\t]*[-=]+[ \\t]*>)"
         },
         {
           "label": "Jenkins page identity",
@@ -339,7 +339,7 @@
         },
         {
           "label": "Branch Specifier with a branch value",
-          "pattern": "\\bBranch[ \\t]+Specifier\\b(?:[^\\n]{0,120}(?:\\*[ \\t]*/|origin/|refs/heads/|refs/remotes/origin/)[ \\t]*[a-z\\d_.-]+|[^\\n]{0,120}\\b(?:main|master|trunk|develop)\\b|[^\\n]{0,120}\\r?\\n[ \\t|]*(?:\\*[ \\t]*/[ \\t]*)?(?!(?:Add|Save|Apply|Name|Advanced|Help|Branch|Credentials|None)\\b)[a-z\\d][a-z\\d_./-]{0,130}[ \\t\\r|]*$)"
+          "pattern": "\\bBranch[ \\t]+Specifier\\b(?:[^\\n]{0,120}(?:\\*[ \\t]*/|origin/|refs/heads/|refs/remotes/origin/)[ \\t]*[a-z\\d_.-]+|[^\\n]{0,120}\\b(?:main|master|trunk|develop)\\b|[^\\n]{0,120}\\r?\\n[ \\t|]*(?:\\*[ \\t]*/[ \\t]*)?(?!(?:Add|Save|Apply|Name|Advanced|Help|Branch|Credentials|None)\\b)[a-z\\d][a-z\\d_./-]{0,130}[ \\t\\r|]*$)|\\bBranch[ \\t]+Specifier\\b[^\\n]{0,125}\\n(?:[^\\n]{0,210}\\n){0,5}[ \\t|]*\\*(?:[ \\t]*/[ \\t]*|[ \\t]+)[a-z\\d][a-z\\d_./-]{0,130}(?=[ \\t\\r\\n|]|$)"
         }
       ]
     },
@@ -445,8 +445,8 @@
           "pattern": "\\bAppTest\\b"
         },
         {
-          "label": "A nonzero test count with zero failures and errors",
-          "pattern": "\\bTests[ \\t]+run[ \\t]*:[ \\t]*[1-9][0-9]*[ \\t]*,?[ \\t\\r\\n]+Failures[ \\t]*:[ \\t]*0\\b[ \\t]*,?[ \\t\\r\\n]+Errors[ \\t]*:[ \\t]*0\\b"
+          "label": "A nonzero test count with zero failures, errors, and skips",
+          "pattern": "\\bTests[ \\t\\r\\n]+run\\s*[:,;]?\\s*[1-9]\\d*[ \\t]*,?\\s+Failures\\s*[:,;]?\\s*(?:0|[oO@©®Øø])[ \\t]*,?\\s+Errors\\s*[:,;]?\\s*(?:0|[oO@©®Øø])[ \\t]*,?\\s+Skipped\\s*[:,;]?\\s*(?:0|[oO@©®Øø])(?![\\w])"
         },
         {
           "label": "Successful Maven test build",
@@ -460,7 +460,7 @@
         },
         {
           "label": "Maven reports skipped tests",
-          "pattern": "\\bTests[ \\t]+(?:are|were)[ \\t]+skipped\\b|\\bTests[ \\t]+run[ \\t]*:[^\\r\\n]{0,150}\\bSkipped[ \\t]*:[ \\t]*[1-9]\\d*\\b"
+          "pattern": "\\bTests[ \\t]+(?:are|were)[ \\t]+skipped\\b"
         }
       ]
     },
@@ -471,7 +471,7 @@
       "required": [
         {
           "label": "Maven's JAR creation or repackaging output",
-          "pattern": "\\b(?:Building[ \\t]+jar|Replacing[ \\t]+main[ \\t]+artifact|Repackag(?:e|ing)[ \\t]+(?:main[ \\t]+)?artifact)[ \\t]*:?[ \\t]*[^\\r\\n]{0,240}\\bjava-maven-app-[a-z0-9][a-z0-9_.+-]*[ \\t]*[.][ \\t]*jar(?![\\w.])"
+          "pattern": "\\b(?:Building[ \\t]+jar|Replacing[ \\t]+main[ \\t]+artifact|Repackag(?:e|ing)[ \\t]+(?:main[ \\t]+)?artifact)[ \\t]*:?[ \\t]*[^\\r\\n]{0,240}(?:[ \\t]+|/|\\n[ \\t|]*)\\bjava-maven-app-[a-z0-9][a-z0-9_.+-]*[ \\t]*[.][ \\t]*jar(?![ \\t]*\\.[ \\t]*original\\b|[\\w.])"
         },
         {
           "label": "Successful Maven package build",
@@ -500,7 +500,7 @@
         },
         {
           "label": "Built java-maven-app JAR in the output",
-          "pattern": "(?:^|[ \\t])\\bjava-maven-app-[a-z0-9][a-z0-9_.+-]*[ \\t]*[.][ \\t]*jar(?![\\w.])"
+          "pattern": "(?:^|[ \\t/])\\bjava-maven-app-[a-z0-9][a-z0-9_.+-]*[ \\t]*[.][ \\t]*jar(?![ \\t]*\\.[ \\t]*original\\b|[\\w.])"
         }
       ]
     },
@@ -555,11 +555,11 @@
       "required": [
         {
           "label": "Docker image listing command",
-          "pattern": "\\b(?:docker|decker)[ \\t]+(?:images|image[ \\t]+ls)\\b"
+          "pattern": "\\b(?:docker|decker)[ \\t]+(?:images|image[ \\t]+(?:ls|[1i]s))\\b"
         },
         {
           "label": "java-maven-app:1.0 image row",
-          "pattern": "^[ \\t|]*(?:(?:docker[.]io/)?library/)?java-maven-app(?:[ \\t]*:[ \\t]*|[ \\t]+)1[ \\t]*[.][ \\t]*0(?![.\\d])[ \\t]+(?:(?:sha[ \\t]*256[ \\t]*:[ \\t]*)?[a-z0-9]{8,64}(?=[ \\t\\r\\n]|$)|[0-9]+(?:[.,][0-9]+)?[ \\t]*(?:B|KB|MB|GB)\\b)"
+          "pattern": "^[ \\t|]*(?:(?:docker[.]io/)?library/)?java-maven-app(?:[ \\t]*:[ \\t]*|[ \\t]+)1[ \\t]*[.][ \\t]*(?:0|[oO@©®Øø])(?![\\w.])(?:[ \\t]+|\\n[ \\t|]*)(?:(?:sha[ \\t]*256[ \\t]*:[ \\t]*)?[a-z0-9]{8,64}(?=[ \\t\\r\\n]|$)|[0-9]+(?:[.,][0-9]+)?[ \\t]*(?:B|KB|MB|GB)\\b)"
         }
       ]
     },
@@ -592,12 +592,12 @@
       "label": "Task 7: Successful Nexus push to port 8007",
       "required": [
         {
-          "label": "Nexus java-maven-app:1.0 push command",
-          "pattern": "\\b(?:docker|decker)[ \\t]+(?:image[ \\t]+)?push[ \\t]+(?:\\[[0-9a-f:]+\\]|[a-z0-9][a-z0-9.-]{0,251})[ \\t]*:[ \\t]*8007[ \\t]*/[ \\t]*java-maven-app[ \\t]*:[ \\t]*1[ \\t]*[.][ \\t]*0(?=[ \\t\\r\\n]|$)"
+          "label": "Docker push command or registry output naming the Nexus repository on port 8007",
+          "pattern": "(?:\\b(?:docker|decker)[ \\t]+(?:image[ \\t]+)?push[ \\t]+(?:\\[[a-f0-9:]+\\]|(?:[0-9]{1,3}[ \\t]*[.,][ \\t]*){3}[0-9]{1,3}|[a-z0-9][a-z0-9.-]{0,251})[ \\t]*:[ \\t]*8007[ \\t]*/[ \\t]*java-maven-app[ \\t]*:[ \\t]*1[ \\t]*[.][ \\t]*(?:0|[oO@©®Øø])(?![\\w.])(?=[ \\t\\r\\n]|$)|\\bThe[ \\t]+push[ \\t]+refers[ \\t]+to[ \\t]+repository[ \\t]*\\[[ \\t]*(?:\\[[a-f0-9:]+\\]|(?:[0-9]{1,3}[ \\t]*[.,][ \\t]*){3}[0-9]{1,3}|[a-z0-9][a-z0-9.-]{0,251})[ \\t]*:[ \\t]*8007[ \\t]*/[ \\t]*java-maven-app[ \\t]*\\])"
         },
         {
-          "label": "1.0 digest produced after the Nexus push",
-          "pattern": "\\b(?:docker|decker)[ \\t]+(?:image[ \\t]+)?push[ \\t]+(?:\\[[0-9a-f:]+\\]|[a-z0-9][a-z0-9.-]{0,251})[ \\t]*:[ \\t]*8007[ \\t]*/[ \\t]*java-maven-app[ \\t]*:[ \\t]*1[ \\t]*[.][ \\t]*0(?=[ \\t\\r\\n]|$)[^\\r\\n]*\\r?\\n(?:(?![ \\t]*[+][ \\t]*(?:docker|decker)[ \\t]+push\\b|[ \\t]*Finished[ \\t]*:)[^\\r\\n]{0,420}\\r?\\n){0,85}^[ \\t|]*(?:1[ \\t]*[.][ \\t]*0)[ \\t]*:[ \\t]*digest[ \\t]*:[ \\t]*sha[ \\t]*256[ \\t]*:[ \\t]*[a-f0-9]{8,64}\\b"
+          "label": "Tag 1.0 digest produced after the matching Nexus push",
+          "pattern": "(?:\\b(?:docker|decker)[ \\t]+(?:image[ \\t]+)?push[ \\t]+(?:\\[[a-f0-9:]+\\]|(?:[0-9]{1,3}[ \\t]*[.,][ \\t]*){3}[0-9]{1,3}|[a-z0-9][a-z0-9.-]{0,251})[ \\t]*:[ \\t]*8007[ \\t]*/[ \\t]*java-maven-app[ \\t]*:[ \\t]*1[ \\t]*[.][ \\t]*(?:0|[oO@©®Øø])(?![\\w.])(?=[ \\t\\r\\n]|$)|\\bThe[ \\t]+push[ \\t]+refers[ \\t]+to[ \\t]+repository[ \\t]*\\[[ \\t]*(?:\\[[a-f0-9:]+\\]|(?:[0-9]{1,3}[ \\t]*[.,][ \\t]*){3}[0-9]{1,3}|[a-z0-9][a-z0-9.-]{0,251})[ \\t]*:[ \\t]*8007[ \\t]*/[ \\t]*java-maven-app[ \\t]*\\])[^\\r\\n]*\\r?\\n(?:(?![ \\t|]*\\+?[ \\t]*(?:(?:docker|decker)[ \\t]+(?:image[ \\t]+)?push\\b|The[ \\t]+push[ \\t]+refers[ \\t]+to[ \\t]+repository\\b|Finished[ \\t]*:))[^\\r\\n]{0,520}\\r?\\n){0,85}^[ \\t|]*(?:1[ \\t]*[.][ \\t]*(?:0|[oO@©®Øø])(?![\\w.]))[ \\t]*:[ \\t]*digest[ \\t]*:[ \\t]*sha[ \\t]*2[5s]6[ \\t]*:[ \\t]*(?:[a-f0-9ilo][ \\t]*){8,64}(?=[ \\t\\r\\n]|$)"
         },
         {
           "label": "Successful Jenkins result (Finished: SUCCESS)",
@@ -622,7 +622,7 @@
       "required": [
         {
           "label": "Nexus web address on port 8006",
-          "pattern": "^[ \\t|│!?ⓘ©]*(?:(?:Not[ \\t]+secure|Insecure)[ \\t]+)?(?:https?://)?(?:\\[[0-9a-f:]+\\]|[a-z0-9][a-z0-9.-]{0,251})[ \\t]*:[ \\t]*8006(?=[/?# \\t\\r\\n]|$)"
+          "pattern": "(?<![a-z0-9.@-])(?:https?://)?(?:\\[[a-f0-9:]+\\]|(?:[0-9]{1,3}[ \\t]*[.,][ \\t]*){3}[0-9]{1,3}|[a-z0-9][a-z0-9.-]{0,251})[ \\t]*:[ \\t]*8006(?=[/?# \\t\\r\\n]|$)(?![ \\t]*[-=]+[ \\t]*>)"
         },
         {
           "label": "Browse view for the docker-hosted repository",
@@ -634,7 +634,7 @@
         },
         {
           "label": "Tag 1.0 in the repository",
-          "pattern": "\\btags\\b[\\s\\S]{0,160}(?<![\\w.:])1[ \\t]*[.][ \\t]*0(?![\\w.])"
+          "pattern": "(?:\\btags\\b|\\bBtags\\b)[\\s\\S]{0,160}(?<![\\w.:])1[ \\t]*[.][ \\t]*(?:0|[oO@©®Øø])(?![\\w.])"
         }
       ]
     }

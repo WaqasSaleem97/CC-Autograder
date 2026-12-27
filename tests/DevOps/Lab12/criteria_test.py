@@ -94,5 +94,71 @@ class Lab12CriteriaTests(unittest.TestCase):
         self.assertFalse(lab.credential_visible('echo "$PASSWORD" | docker login -u "$USERNAME" --password-stdin'))
 
 
+    def test_running_jenkins_lts_ocr_and_browser_prefixes(self):
+        name = "task1_jenkins_running.png"
+        self.assertFalse(self.problems(name, FIXTURES[name].replace("jenkins/jenkins:lts", "jenkins/jenkins:1ts")))
+        self.assertTrue(self.problems(name, FIXTURES[name].replace("Up 2 minutes", "Exited (1) 2 minutes ago")))
+        name = "task1_jenkins_dashboard.png"
+        screenshot = FIXTURES[name]
+        self.assertFalse(self.problems(name, screenshot.replace("http://192.0.2.25:8000/", "‹ ⟳ A Notsecure 192.0. 2.25:8000/")))
+        wrong = screenshot.replace("http://192.0.2.25:8000/", "http://192.0.2.25:8080/\n0.0.0.0:8000 -> 8080/tcp")
+        self.assertTrue(self.problems(name, wrong))
+
+    def test_scm_fields_allow_ocr_split_values_but_require_a_clone_url(self):
+        name = "task4_pull_repo_git_config.png"
+        text = FIXTURES[name].replace("fixture-student/java-", "fixture-student /java-")
+        text = text.replace("*/main", "Help\n* main")
+        self.assertFalse(self.problems(name, text))
+        self.assertTrue(self.problems(name, text.replace("https://github.com/fixture-student /java-maven-app.git", "https://github.com/settings")))
+
+    def test_maven_zero_glyphs_and_impossible_counts(self):
+        name = "task5_maven_test_console.png"
+        text = FIXTURES[name].replace("Failures: 0, Errors: 0, Skipped: 0", "Failures: @, Errors: ©, Skipped: ®")
+        text += "\n[INFO] Tests run: 1, Failures: 8, Errors: 0, Skipped: 6"
+        self.assertFalse(self.problems(name, text))
+        self.assertEqual(lab.evaluate(CHECKS[name], text, STUDENT)[1], "")
+        self.assertTrue(self.problems(name, text.replace("Skipped: ®", "Skipped: 1")))
+        self.assertTrue(self.problems(name, text + "\n[INFO] Tests are skipped."))
+
+    def test_maven_plausible_conflicting_counts_are_reviewed(self):
+        name = "task5_maven_test_console.png"
+        text = FIXTURES[name] + "\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1"
+        problems, reason = lab.evaluate(CHECKS[name], text, STUDENT)
+        self.assertFalse(problems)
+        self.assertIn("conflicting", reason)
+
+    def test_wrapped_package_jar_but_not_an_unrelated_or_original_jar(self):
+        name = "task5_maven_package_console.png"
+        text = FIXTURES[name].replace("target/java-maven-app-1.1.0-SNAPSHOT.jar", "target/java-\nMaven-app-1.1.@-SNAPSHOT. jar")
+        self.assertFalse(self.problems(name, text))
+        self.assertTrue(self.problems(name, text.replace("Maven-app", "other-app")))
+        self.assertTrue(self.problems(name, text.replace(". jar", ". jar.original")))
+        self.assertTrue(self.problems(name, FIXTURES[name].replace(next(line for line in FIXTURES[name].splitlines() if "Building jar" in line), "[INFO] Replacing main artifact with repackaged archive")))
+
+    def test_local_docker_image_table_accepts_wrapped_columns(self):
+        name = "task6_java_maven_image.png"
+        text = FIXTURES[name].replace("docker images | grep java-maven-app", "docker image 1s java-maven-app:1.0").replace("1.0   089aaab4cdaa", "1.0\n089aaab4cdaa")
+        self.assertFalse(self.problems(name, text))
+        self.assertTrue(self.problems(name, text.replace("089aaab4cdaa   195MB", "")))
+        self.assertTrue(self.problems(name, text.replace("java-maven-app:1.0\n089aaab4cdaa", "java-maven-app:1.6\n089aaab4cdaa")))
+
+    def test_nexus_output_only_proves_the_matching_push(self):
+        name = "task7_nexus_push_console.png"
+        text = "\n".join(line for line in FIXTURES[name].splitlines() if not line.startswith("+ docker push"))
+        self.assertFalse(self.problems(name, text.replace("1.0: digest: sha256", "1.@: digest: sha2S6")))
+        wrong = text.replace("192.0.2.25:8007/java-maven-app", "fixture-student/java-maven-app")
+        self.assertTrue(self.problems(name, wrong))
+        unrelated = text.replace("b1a4cc0123a2: Layer", "The push refers to repository [fixture-student/java-maven-app]\nb1a4cc0123a2: Layer")
+        self.assertTrue(self.problems(name, unrelated))
+        self.assertTrue(self.problems(name, text.replace("1.0: digest", "1.6: digest")))
+
+    def test_nexus_tree_tag_and_browser_address_ocr(self):
+        name = "task7_nexus_image_tag.png"
+        text = FIXTURES[name].replace("http://192.0.2.25:8006", "‹ ⟳ Notsecure 192.0. 2.25:8006").replace("tags\n1.0", "Btags\n1.@")
+        self.assertFalse(self.problems(name, text))
+        self.assertTrue(self.problems(name, text.replace("2.25:8006", "2.25:8007")))
+        self.assertTrue(self.problems(name, text.replace("1.@", "1.8")))
+
+
 if __name__ == "__main__":
     unittest.main()
