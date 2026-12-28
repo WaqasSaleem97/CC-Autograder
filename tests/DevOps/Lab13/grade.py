@@ -8,6 +8,7 @@ import unicodedata
 LAB_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(LAB_DIR.parent))
 import evidence_grader as grader  # noqa: E402
+from version_ocr import RECOVERY_NOTE, recover_console_versions  # noqa: E402
 
 
 PUNCTUATION = str.maketrans({
@@ -129,6 +130,8 @@ def evaluate(check: dict, text: str, username: str) -> tuple[list[str], str]:
         not MASK_LIKE.fullmatch(value) for value in SCOPED_PASSWORD.findall(normalized)
     ):
         problems.append("unmasked scoped password line detected")
+    if not problems and RECOVERY_NOTE in text:
+        visual = "verify the version output with the slashed zero in the Jenkins console"
     return problems, visual if not problems else ""
 
 
@@ -145,9 +148,15 @@ def credential_visible(text: str) -> bool:
     )
 
 
+def enhance_console_ocr(image: Path, stem: str, text: str) -> str:
+    return text + recover_console_versions(image, stem, normalize_ocr(text))
+
+
 if __name__ == "__main__":
     sys.exit(grader.main(
         rubric_path=LAB_DIR / "criteria.json",
         evaluate=evaluate,
-        read_ocr=partial(grader.run_ocr, needs_redaction=credential_visible),
+        read_ocr=partial(
+            grader.run_ocr, needs_redaction=credential_visible, enhance_text=enhance_console_ocr,
+        ),
     ))

@@ -20,8 +20,11 @@ Pipeline Overview and the newer Stages view. When OCR can read the relevant
 graph labels or form values but cannot establish an icon or
 checkbox state, the grader awards provisional credit and flags the specific
 item in the existing image audit. Keep **Manual review** enabled to confirm
-those states before publishing. OCR audit text is redacted when it appears
-to contain a visible credential. The original evidence images are unchanged.
+those states before publishing. The grader also checks the shape of a
+slashed zero when OCR reads it as 6, 8, or 9 in a required console version.
+Such a recovery earns provisional credit for the reviewer to verify.
+OCR audit text is redacted when it appears to contain a visible credential.
+The original evidence images are unchanged.
 
 Run the focused tests with `python3 tests/DevOps/Lab13/criteria_test.py`, or
 include them in the repository checks with `npm run check`.

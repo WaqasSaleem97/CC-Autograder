@@ -2,9 +2,14 @@
 import json
 from pathlib import Path
 import re
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
+
+from PIL import Image
 
 import grade as lab
+import version_ocr
 
 DIR = Path(__file__).resolve().parent
 RUBRIC = lab.grader.load_rubric(DIR / "criteria.json")
@@ -219,6 +224,44 @@ class Lab13CriteriaTest(unittest.TestCase):
         self.assertFalse(self.evaluate(name, text)[0])
         self.assertTrue(self.evaluate(name, text.replace("1.2.@", "1.2.8"))[0])
         self.assertTrue(self.evaluate(name, text.replace("1.1.O", "1.1.0.5"))[0])
+
+    def test_console_version_recovery_requires_a_visible_slashed_zero(self):
+        # Synthetic digit shapes, independent of runner fonts and student data.
+        one = ("00100", "01100", "00100", "00100", "00100", "00100", "00100", "00100", "01110")
+        dot = ("00",) * 7 + ("11", "11")
+        glyphs = {
+            "slashed zero": ("0011100", "0100010", "1000001", "1000111", "1001101",
+                            "1011001", "1110001", "0100010", "0011100"),
+            "six": ("0011100", "0100000", "1000000", "1000000", "1111100",
+                    "1000010", "1000010", "0100010", "0011100"),
+            "eight": ("0011100", "0100010", "0100010", "0100010", "0011100",
+                      "0100010", "0100010", "0100010", "0011100"),
+            "nine": ("0011100", "0100010", "0100010", "0100010", "0011110",
+                     "0000010", "0000010", "0000100", "0011000"),
+        }
+        name = "task6_tests_enabled_console.png"
+        text = FIXTURES["console"][name].replace("Target: 1.1.0", "Target: 1.1.8")
+        with TemporaryDirectory() as tmp:
+            for form, glyph in glyphs.items():
+                with self.subTest(glyph=form):
+                    lines = ["00" + "00".join(parts) + "00" for parts in zip(one, dot, one, dot, glyph)]
+                    picture = Image.new("L", (len(lines[0]), len(lines)), "white")
+                    picture.putdata([255 if pixel == "0" else 0 for line in lines for pixel in line])
+                    path = Path(tmp) / "version.png"
+                    picture.save(path)
+                    words = [[{"text": "Target:"},
+                              {"text": "1.1.8", "left": "0", "top": "0",
+                               "width": str(picture.width), "height": str(picture.height)}]]
+                    with patch.object(version_ocr, "_words_by_line", return_value=(words, 1)):
+                        recovered = lab.enhance_console_ocr(path, Path(name).stem, text)
+                    problems, review = self.evaluate(name, recovered)
+                    if form == "slashed zero":
+                        self.assertFalse(problems)
+                        self.assertIn("slashed zero", review)
+                        self.assertTrue(self.evaluate(name, recovered.replace("1.2.0", "1.1.0"))[0])
+                    else:
+                        self.assertEqual(recovered, text)
+                        self.assertTrue(problems)
 
 
 if __name__ == "__main__":

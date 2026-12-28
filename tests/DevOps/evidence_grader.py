@@ -199,7 +199,7 @@ def duplicate_status(image: Path, peers: list[Path]) -> str:
     return "near" if near else ""
 
 
-def run_ocr(image: Path, destination: Path, *, needs_redaction=None) -> str:
+def run_ocr(image: Path, destination: Path, *, needs_redaction=None, enhance_text=None) -> str:
     # Keep the raw text in the temporary grading file. Write the persistent
     # audit copy ourselves so the shared helper never saves it unredacted there.
     audit_directory = os.environ.get("OCR_AUDIT_DIR", "").strip()
@@ -211,6 +211,8 @@ def run_ocr(image: Path, destination: Path, *, needs_redaction=None) -> str:
     if result.returncode:
         raise RuntimeError("Trusted OCR helper failed; no marks were changed")
     text = destination.read_text(encoding="utf-8", errors="replace")
+    if enhance_text is not None:
+        text = enhance_text(image, destination.stem, text)
     if audit_directory:
         needs_redaction = needs_redaction or credential_visible
         audit_output = Path(audit_directory) / destination.name
