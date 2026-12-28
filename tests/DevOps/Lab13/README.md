@@ -13,8 +13,11 @@ checks. The grader checks the registered Ubuntu prompt and task-specific
 evidence; it ignores exam practice and does not execute student code. PDF
 contents beyond basic validity are for instructor review.
 
-Console evidence can earn an automatic pass. When OCR can read the relevant
-Pipeline Overview labels or form values but cannot establish an icon or
+Console evidence can earn an automatic pass. Maven's log that it wrote the
+application JAR under target, together with BUILD SUCCESS, also proves
+packaging when the command scrolls out of view. The grader accepts both
+Pipeline Overview and the newer Stages view. When OCR can read the relevant
+graph labels or form values but cannot establish an icon or
 checkbox state, the grader awards provisional credit and flags the specific
 item in the existing image audit. Keep **Manual review** enabled to confirm
 those states before publishing. OCR audit text is redacted when it appears

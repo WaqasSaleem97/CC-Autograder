@@ -34,11 +34,28 @@ FORK = re.compile(
 )
 ROOT_BLOB = re.compile(r"[ \t]*/[ \t]*blob[ \t]*/[ \t]*jenkins-jobs[ \t]*/[ \t]*Jenkinsfile\b", re.I)
 TIMESTAMP = re.compile(r"^[ \t]*(?:\[)?\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?(?:\])?[ \t]+", re.M)
+APP_ARTIFACT = re.compile(
+    r"\bjava[ \t]*-[ \t]*(?:\n[ \t]*)?(?:m{1,2}aven|naven)"
+    r"[ \t]*-[ \t]*(?:\n[ \t]*)?app(?=[ \t]*-)",
+    re.I,
+)
+JAR_HYPHEN_WRAP = re.compile(
+    r"(\bjava-maven-app(?:-[a-z0-9_.@©®+-]+)?-)[ \t]*\n[ \t]*(?=[a-z0-9][a-z0-9_.@©®+-]*[ \t]*\.[ \t]*jar\b)",
+    re.I,
+)
+JAR_EXTENSION_WRAP = re.compile(
+    r"(\bjava-maven-app-[a-z0-9_.@©®+-]+[ \t]*\.)[ \t]*\n[ \t]*(?=jar\b)",
+    re.I,
+)
 BUILD_NUMBER = (
     re.compile(r"/[ \t]*job[ \t]*/[ \t]*my-pipeline[ \t]*/[ \t]*(\d{1,12})(?=$|[/\s?#])", re.I),
-    re.compile(r"\bmy-pipeline[ \t]*[>|/]+[ \t]*#[ \t]*(\d{1,12})\b", re.I),
     re.compile(
-        r"^[ \t|>]*"
+        r"\bmy-pipeline[ \t>|/vV§-]+#[ \t]*(\d{1,12})\b"
+        r"|#[ \t]*(\d{1,12})[ \t]*-[ \t]*my-pipeline\b",
+        re.I,
+    ),
+    re.compile(
+        r"^[ \t|<>]*"
         r"(?:#[ \t]*|Build[ \t]+(?:#[ \t]*|(?:Number|No\.?)[ \t]*[:#]?[ \t]*))"
         r"(\d{1,12})(?=$|[ \t|])",
         re.I | re.M,
@@ -65,16 +82,23 @@ def normalize_ocr(text: str) -> str:
     text = FORK.sub(lambda m: "github.com/" + re.sub(r"[ \t]", "", m[1]) + "/java-maven-app", text)
     text = ROOT_BLOB.sub("/blob/jenkins-jobs/Jenkinsfile", text)
     # Tesseract may insert empty lines between a heading and its field.
-    return "\n".join(line for line in TIMESTAMP.sub("", text).splitlines() if line.strip())
+    text = "\n".join(line for line in TIMESTAMP.sub("", text).splitlines() if line.strip())
+    text = APP_ARTIFACT.sub("java-maven-app", text)
+    text = JAR_HYPHEN_WRAP.sub(r"\1", text)
+    return JAR_EXTENSION_WRAP.sub(r"\1", text)
 
 
 def visible_build_number(text: str) -> int | None:
     # Prefer the current build's URL or breadcrumb over build-history entries.
-    for pattern in BUILD_NUMBER:
-        matches = {int(match) for match in pattern.findall(text) if int(match) > 0}
-        if matches:
-            return next(iter(matches)) if len(matches) == 1 else None
-    return None
+    candidates = [
+        {int(value) for match in pattern.finditer(text) for value in match.groups() if value and int(value) > 0}
+        for pattern in BUILD_NUMBER
+    ]
+    url, heading, bare = candidates
+    if len(url) == 1:
+        return next(iter(url))
+    options = url & heading if url else heading or bare
+    return next(iter(options)) if len(options) == 1 else None
 
 
 def evaluate(check: dict, text: str, username: str) -> tuple[list[str], str]:

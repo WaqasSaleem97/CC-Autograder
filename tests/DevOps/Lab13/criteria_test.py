@@ -140,5 +140,86 @@ class Lab13CriteriaTest(unittest.TestCase):
         self.assertTrue(self.evaluate(name, FIXTURES["console"]["task6_tests_enabled_console.png"])[0])
 
 
+    def test_console_result_can_wrap_or_share_a_line_with_the_other_pane(self):
+        name = "task1_missing_jenkinsfile.png"
+        text = FIXTURES["console"][name].replace("Finished: FAILURE", "Finished:\nFAILURE")
+        self.assertFalse(self.evaluate(name, text)[0])
+        self.assertFalse(self.evaluate(name, text.replace("FAILURE", "FAILURE Terminal"))[0])
+        self.assertTrue(self.evaluate(name, text.replace("FAILURE", "SUCCESS"))[0])
+
+    def test_stages_view_uses_the_current_build_number_and_allows_omitted_nodes(self):
+        def stages(number, row, details=""):
+            return f"Jenkins | my-pipeline v | #{number} v Stages\n< #{number}\n{row}\n{details}\n#2\nstudent-name@ubuntu:~$"
+
+        all_stages = "Checkout SCM Build Test Deploy Post Actions"
+        cases = [
+            ("task1_pipeline_success.png", stages(2, all_stages)),
+            ("task2_post_success.png", stages(3, all_stages, "Pipeline finished\nPipeline succeeded")),
+            ("task2_post_failure.png", stages(5, "Checkout SCM Build Test Post Actions", "Pipeline finished\nPipeline failed")),
+            ("task3_test_branch_condition.png", stages(9, "Checkout SCM Build Deploy Post Actions")),
+            ("task3_build_even.png", stages(14, all_stages)),
+            ("task3_build_odd.png", stages(15, "Checkout SCM Test Deploy Post Actions")),
+        ]
+        for name, text in cases:
+            with self.subTest(name=name):
+                problems, review = self.evaluate(name, text)
+                self.assertFalse(problems)
+                self.assertTrue(review)
+        self.assertTrue(self.evaluate("task3_build_odd.png", stages(14, "Checkout SCM Test Deploy Post Actions"))[0])
+        self.assertTrue(self.evaluate("task2_post_success.png", cases[1][1] + "\nFinished: FAILURE")[0])
+        self.assertTrue(self.evaluate("task2_post_failure.png", cases[2][1].replace("Pipeline failed", ""))[0])
+
+    def test_current_build_heading_resolves_conflicting_ocr_urls(self):
+        text = (
+            "http://lab-host.invalid:8000/job/my-pipeline/12/console\n"
+            "http://lab-host.invalid:8000/job/my-pipeline/14/console\n"
+            "#14 - my-pipeline - Jenkins\n#9\n#11"
+        )
+        self.assertEqual(lab.visible_build_number(text), 14)
+        self.assertIsNone(lab.visible_build_number(text.replace("#14 -", "#18 -")))
+
+    def test_branch_field_can_be_separated_by_ocr_controls(self):
+        name = "task1_pipeline_scm_config.png"
+        text = FIXTURES["console"][name].replace("*/jenkins-jobs", "Help\nBuild options\n*/jenkins-jobs")
+        self.assertFalse(self.evaluate(name, text)[0])
+        self.assertTrue(self.evaluate(name, text.replace("*/jenkins-jobs", "*/main"))[0])
+
+    def test_maven_package_can_be_proven_by_its_wrapped_jar_output(self):
+        name = "task5_maven_package_console.png"
+        text = FIXTURES["console"][name].replace("+ mvn package\n", "")
+        text = text.replace("target/java-maven-app-1.1.0-SNAPSHOT.jar", "t arget /java-maven-\napp-1.1.0-\nSNAPSHOT. jar")
+        self.assertFalse(self.evaluate(name, text)[0])
+        self.assertTrue(self.evaluate(name, text.replace("SNAPSHOT. jar", "SNAPSHOT. jar.original"))[0])
+        self.assertTrue(self.evaluate(name, text.replace("BUILD SUCCESS", "BUILD FAILURE"))[0])
+
+    def test_maven_tool_exact_name_with_side_pane_text(self):
+        name = "task5_maven_tool_config.png"
+        text = FIXTURES["console"][name].replace("Name\nMaven", "Name Terminal\nMaven request time")
+        self.assertFalse(self.evaluate(name, text)[0])
+        self.assertTrue(self.evaluate(name, text.replace("Maven request time", "maven-3 request time"))[0])
+
+    def test_build_form_values_can_be_reversed_and_mixed_with_sidebar(self):
+        name = "task6_build_parameters.png"
+        text = (
+            "Build with Parameters\nVERSION Swap usage: 0%\n"
+            "Stages Select the deployment Version\nPipeline Syntax 1.2.0 v\n"
+            "ENVIRONMENT\nVersion to display on prod (e.g.,\n1.1.0, 1.2.0, 1.3.0)\n"
+            "Configure 1.1.0 /tcp\nEXEC_TESTS\nstudent-name@ubuntu:~$"
+        )
+        problems, review = self.evaluate(name, text)
+        self.assertFalse(problems)
+        self.assertTrue(review)
+        self.assertTrue(self.evaluate(name, text.replace("Pipeline Syntax 1.2.0 v", "Pipeline Syntax 1.1.0 v"))[0])
+        self.assertTrue(self.evaluate(name, text.replace("Configure 1.1.0 /tcp", ""))[0])
+
+    def test_console_versions_accept_zero_glyphs_but_reject_a_wrong_digit(self):
+        name = "task6_tests_enabled_console.png"
+        text = FIXTURES["console"][name].replace("Deploying version 1.2.0", "[Pipeline] } Deploying version 1.2.@ Terminal")
+        text = text.replace("Target: 1.1.0", "Target:\n1.1.O")
+        self.assertFalse(self.evaluate(name, text)[0])
+        self.assertTrue(self.evaluate(name, text.replace("1.2.@", "1.2.8"))[0])
+        self.assertTrue(self.evaluate(name, text.replace("1.1.O", "1.1.0.5"))[0])
+
+
 if __name__ == "__main__":
     unittest.main()

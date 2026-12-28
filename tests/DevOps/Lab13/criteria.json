@@ -50,7 +50,7 @@
         },
         {
           "label": "jenkins-jobs in the Branch Specifier field",
-          "pattern": "\\bBranch[ \\t]+Specifier\\b[^\\n]{0,120}(?:\\n[ \\t|]*)?[ \\t]*(?:\\*[ \\t]*/[ \\t]*)?jenkins-jobs\\b"
+          "pattern": "\\bBranch[ \\t]+Specifier\\b[^\\n]{0,120}(?:\\n[ \\t|]*)?[ \\t]*(?:\\*[ \\t]*/[ \\t]*)?jenkins-jobs\\b|\\bBranch[ \\t]+Specifier\\b[^\\r\\n]{0,155}\\n(?:(?![ \\t|]*\\*)[^\\r\\n]{0,170}\\n){0,4}[ \\t|]*\\*(?:[ \\t]*/[ \\t]*|[ \\t]+)jenkins-jobs\\b"
         }
       ],
       "student_fork": true
@@ -65,13 +65,13 @@
         },
         {
           "label": "Failed Jenkins result",
-          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Finished[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?[\"']?[ \\t]*FAILURE\\b"
         }
       ],
       "forbidden": [
         {
           "label": "Successful Jenkins result",
-          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*SUCCESS\\b[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Finished[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?[\"']?[ \\t]*SUCCESS\\b"
         }
       ]
     },
@@ -107,32 +107,32 @@
       "required": [
         {
           "label": "Build stage printed its application message",
-          "pattern": "^[ \\t|]*building[ \\t]+the[ \\t]+application\\b"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?building[ \\t]+the[ \\t]+application\\b"
         },
         {
           "label": "Test stage printed its application message",
-          "pattern": "^[ \\t|]*testing[ \\t]+the[ \\t]+application\\b"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?testing[ \\t]+the[ \\t]+application\\b"
         },
         {
           "label": "Deploy stage printed its application message",
-          "pattern": "^[ \\t|]*deploying[ \\t]+the[ \\t]+application\\b"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?deploying[ \\t]+the[ \\t]+application\\b"
         },
         {
           "label": "Successful Jenkins result",
-          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*SUCCESS\\b[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Finished[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?[\"']?[ \\t]*SUCCESS\\b"
         }
       ],
       "forbidden": [
         {
           "label": "Failed Jenkins result",
-          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Finished[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?[\"']?[ \\t]*FAILURE\\b"
         }
       ],
       "overview": {
         "required": [
           {
-            "label": "Jenkins Pipeline Overview or stage graph",
-            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$"
+            "label": "Jenkins Pipeline Overview or Stages view",
+            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$|/pipeline-(?:graph|overview|stages)(?=$|[/\\s?#])|\\bmy-pipeline\\b[^\\r\\n]{0,85}#[ \\t]*[1-9]\\d*[^\\r\\n]{0,42}\\bStages\\b"
           },
           {
             "label": "Checkout SCM and the Build, Test and Deploy stages",
@@ -156,20 +156,20 @@
         },
         {
           "label": "Successful Jenkins result",
-          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*SUCCESS\\b[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Finished[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?[\"']?[ \\t]*SUCCESS\\b"
         }
       ],
       "forbidden": [
         {
           "label": "Failed Jenkins result",
-          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Finished[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?[\"']?[ \\t]*FAILURE\\b"
         }
       ],
       "overview": {
         "required": [
           {
-            "label": "Jenkins Pipeline Overview or stage graph",
-            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$"
+            "label": "Jenkins Pipeline Overview or Stages view",
+            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$|/pipeline-(?:graph|overview|stages)(?=$|[/\\s?#])|\\bmy-pipeline\\b[^\\r\\n]{0,85}#[ \\t]*[1-9]\\d*[^\\r\\n]{0,42}\\bStages\\b"
           },
           {
             "label": "Checkout SCM and the Build, Test and Deploy stages",
@@ -213,24 +213,24 @@
         },
         {
           "label": "Failed Jenkins result",
-          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Finished[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?[\"']?[ \\t]*FAILURE\\b"
         }
       ],
       "forbidden": [
         {
           "label": "Successful Jenkins result",
-          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*SUCCESS\\b[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Finished[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?[\"']?[ \\t]*SUCCESS\\b"
         }
       ],
       "overview": {
         "required": [
           {
-            "label": "Jenkins Pipeline Overview or stage graph",
-            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$"
+            "label": "Jenkins Pipeline Overview or Stages view",
+            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$|/pipeline-(?:graph|overview|stages)(?=$|[/\\s?#])|\\bmy-pipeline\\b[^\\r\\n]{0,85}#[ \\t]*[1-9]\\d*[^\\r\\n]{0,42}\\bStages\\b"
           },
           {
-            "label": "Checkout SCM and the Build, Test and Deploy stages",
-            "pattern": "\\bCheckout[ \\t]+SCM\\b[\\s\\S]{0,420}\\bBuild\\b[\\s\\S]{0,220}\\bTest\\b[\\s\\S]{0,220}\\bDeploy\\b"
+            "label": "Checkout SCM and stage graph for the applicable run",
+            "pattern": "(?:\\bCheckout[ \\t]+SCM\\b[\\s\\S]{0,420}\\bBuild\\b[\\s\\S]{0,220}\\bTest\\b[\\s\\S]{0,220}\\bDeploy\\b|\\bCheckout[ \\t]*SCM\\b[ \\t<>|.:[\\]()-]{1,20}Build\\b[ \\t<>|.:[\\]()-]{1,20}Test\\b[ \\t<>|.:[\\]()-]{1,20}Post[ \\t]+Actions\\b)"
           },
           {
             "label": "Post Actions section",
@@ -254,28 +254,28 @@
       "required": [
         {
           "label": "Test stage skipped by its when condition",
-          "pattern": "\\b(?:Stage[ \\t]+)?[\"']?Test[\"']?[ \\t]+(?:was[ \\t]+)?skipped[ \\t]+(?:due[ \\t]+to|because[ \\t]+of)[ \\t]+(?:the[ \\t]+)?when[ \\t]+conditional\\b"
+          "pattern": "\\b(?:Stage[ \\t]+)?[\"']?Test[\"']?(?:[ \\t]+|\\n[ \\t]*)(?:was[ \\t]+)?skipped[ \\t]+(?:due[ \\t]+to|because[ \\t]+of)[ \\t]+(?:the[ \\t]+)?when[ \\t]+conditional\\b"
         }
       ],
       "forbidden": [
         {
           "label": "Test stage printed its application message",
-          "pattern": "^[ \\t|]*testing[ \\t]+the[ \\t]+application\\b"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?testing[ \\t]+the[ \\t]+application\\b"
         },
         {
           "label": "Failed Jenkins result",
-          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Finished[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?[\"']?[ \\t]*FAILURE\\b"
         }
       ],
       "overview": {
         "required": [
           {
-            "label": "Jenkins Pipeline Overview or stage graph",
-            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$"
+            "label": "Jenkins Pipeline Overview or Stages view",
+            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$|/pipeline-(?:graph|overview|stages)(?=$|[/\\s?#])|\\bmy-pipeline\\b[^\\r\\n]{0,85}#[ \\t]*[1-9]\\d*[^\\r\\n]{0,42}\\bStages\\b"
           },
           {
-            "label": "Checkout SCM and the Build, Test and Deploy stages",
-            "pattern": "\\bCheckout[ \\t]+SCM\\b[\\s\\S]{0,420}\\bBuild\\b[\\s\\S]{0,220}\\bTest\\b[\\s\\S]{0,220}\\bDeploy\\b"
+            "label": "Checkout SCM and stage graph for the applicable run",
+            "pattern": "(?:\\bCheckout[ \\t]+SCM\\b[\\s\\S]{0,420}\\bBuild\\b[\\s\\S]{0,220}\\bTest\\b[\\s\\S]{0,220}\\bDeploy\\b|\\bCheckout[ \\t]*SCM\\b[ \\t<>|.:[\\]()-]{1,20}Build\\b[ \\t<>|.:[\\]()-]{1,20}Deploy\\b)"
           }
         ],
         "review": "verify that Test was skipped while Build and Deploy ran"
@@ -287,25 +287,25 @@
       "required": [
         {
           "label": "Build stage printed its application message",
-          "pattern": "^[ \\t|]*building[ \\t]+the[ \\t]+application\\b"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?building[ \\t]+the[ \\t]+application\\b"
         }
       ],
       "build_parity": "even",
       "forbidden": [
         {
           "label": "Build stage skipped by its when condition",
-          "pattern": "\\b(?:Stage[ \\t]+)?[\"']?Build[\"']?[ \\t]+(?:was[ \\t]+)?skipped[ \\t]+(?:due[ \\t]+to|because[ \\t]+of)[ \\t]+(?:the[ \\t]+)?when[ \\t]+conditional\\b"
+          "pattern": "\\b(?:Stage[ \\t]+)?[\"']?Build[\"']?(?:[ \\t]+|\\n[ \\t]*)(?:was[ \\t]+)?skipped[ \\t]+(?:due[ \\t]+to|because[ \\t]+of)[ \\t]+(?:the[ \\t]+)?when[ \\t]+conditional\\b"
         },
         {
           "label": "Failed Jenkins result",
-          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Finished[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?[\"']?[ \\t]*FAILURE\\b"
         }
       ],
       "overview": {
         "required": [
           {
-            "label": "Jenkins Pipeline Overview or stage graph",
-            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$"
+            "label": "Jenkins Pipeline Overview or Stages view",
+            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$|/pipeline-(?:graph|overview|stages)(?=$|[/\\s?#])|\\bmy-pipeline\\b[^\\r\\n]{0,85}#[ \\t]*[1-9]\\d*[^\\r\\n]{0,42}\\bStages\\b"
           },
           {
             "label": "Checkout SCM and the Build, Test and Deploy stages",
@@ -321,29 +321,29 @@
       "required": [
         {
           "label": "Build stage skipped by its when condition",
-          "pattern": "\\b(?:Stage[ \\t]+)?[\"']?Build[\"']?[ \\t]+(?:was[ \\t]+)?skipped[ \\t]+(?:due[ \\t]+to|because[ \\t]+of)[ \\t]+(?:the[ \\t]+)?when[ \\t]+conditional\\b"
+          "pattern": "\\b(?:Stage[ \\t]+)?[\"']?Build[\"']?(?:[ \\t]+|\\n[ \\t]*)(?:was[ \\t]+)?skipped[ \\t]+(?:due[ \\t]+to|because[ \\t]+of)[ \\t]+(?:the[ \\t]+)?when[ \\t]+conditional\\b"
         }
       ],
       "build_parity": "odd",
       "forbidden": [
         {
           "label": "Build stage printed its application message",
-          "pattern": "^[ \\t|]*building[ \\t]+the[ \\t]+application\\b"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?building[ \\t]+the[ \\t]+application\\b"
         },
         {
           "label": "Failed Jenkins result",
-          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Finished[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?[\"']?[ \\t]*FAILURE\\b"
         }
       ],
       "overview": {
         "required": [
           {
-            "label": "Jenkins Pipeline Overview or stage graph",
-            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$"
+            "label": "Jenkins Pipeline Overview or Stages view",
+            "pattern": "\\bPipeline[ \\t]+Overview\\b|^[ \\t|]*Graph[ \\t|]*$|/pipeline-(?:graph|overview|stages)(?=$|[/\\s?#])|\\bmy-pipeline\\b[^\\r\\n]{0,85}#[ \\t]*[1-9]\\d*[^\\r\\n]{0,42}\\bStages\\b"
           },
           {
-            "label": "Checkout SCM and the Build, Test and Deploy stages",
-            "pattern": "\\bCheckout[ \\t]+SCM\\b[\\s\\S]{0,420}\\bBuild\\b[\\s\\S]{0,220}\\bTest\\b[\\s\\S]{0,220}\\bDeploy\\b"
+            "label": "Checkout SCM and stage graph for the applicable run",
+            "pattern": "(?:\\bCheckout[ \\t]+SCM\\b[\\s\\S]{0,420}\\bBuild\\b[\\s\\S]{0,220}\\bTest\\b[\\s\\S]{0,220}\\bDeploy\\b|\\bCheckout[ \\t]*SCM\\b[ \\t<>|.:[\\]()-]{1,20}Test\\b[ \\t<>|.:[\\]()-]{1,20}Deploy\\b)"
           }
         ],
         "review": "verify that Build was skipped on the odd-numbered run"
@@ -355,11 +355,11 @@
       "required": [
         {
           "label": "Build stage printed its application message",
-          "pattern": "^[ \\t|]*building[ \\t]+the[ \\t]+application\\b"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?building[ \\t]+the[ \\t]+application\\b"
         },
         {
           "label": "Build printed version: 1.3.0",
-          "pattern": "^[ \\t|]*version[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*3[ \\t]*\\.[ \\t]*0[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?version[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?1[ \\t]*\\.[ \\t]*3[ \\t]*\\.[ \\t]*(?:0|[oO@©®Øø])(?![\\w-]|\\.[ \\t]*\\d)"
         }
       ]
     },
@@ -380,7 +380,7 @@
       "required": [
         {
           "label": "Build printed version: 1.3.0",
-          "pattern": "^[ \\t|]*version[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*3[ \\t]*\\.[ \\t]*0[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?version[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?1[ \\t]*\\.[ \\t]*3[ \\t]*\\.[ \\t]*(?:0|[oO@©®Øø])(?![\\w-]|\\.[ \\t]*\\d)"
         },
         {
           "label": "Scoped Docker Hub username output",
@@ -403,7 +403,7 @@
         },
         {
           "label": "Tool Name is exactly Maven",
-          "pattern": "^[ \\t|]*Name[ \\t]*:?[ \\t]*(?:\\n[ \\t|]*)?Maven[ \\t|]*$"
+          "pattern": "^[ \\t|]*Name[ \\t]*:?(?:[ \\t]+|[^\\r\\n]{0,110}\\n[ \\t|]*)Maven(?=$|[ \\t|])(?![ \\t]+(?:installations?|home|version)\\b)"
         }
       ]
     },
@@ -412,12 +412,12 @@
       "label": "Maven package produced a JAR under target",
       "required": [
         {
-          "label": "mvn package command",
-          "pattern": "\\bmvn[ \\t]+package\\b"
+          "label": "mvn package command or Maven creating the target JAR",
+          "pattern": "(?:\\bmvn(?:[ \\t]+[-a-z0-9_=./]+){0,5}[ \\t]+package\\b|\\A(?![\\s\\S]*\\bmvn[ \\t]+(?:test|test-compile|compile)(?=[ \\t\\r\\n]|$))[\\s\\S]*?\\bBuilding[ \\t]+j[ae]r[ \\t]*:[ \\t]*(?:[^\\r\\n]{0,205})?(?:\\n[ \\t|]*)?\\bt[ \\t]*arget[ \\t]*/[ \\t\\r\\n]*java-maven-app[ \\t]*-[ \\t\\r\\n]*[0-9][0-9a-z_.@©®-]*[ \\t]*\\.[ \\t]*jar(?![ \\t]*\\.[ \\t]*original\\b|[\\w.]))"
         },
         {
           "label": "Java app JAR under target/",
-          "pattern": "\\btarget[ \\t]*/[ \\t]*java-maven-app[ \\t]*-[ \\t]*[0-9][0-9a-z_.-]*[ \\t]*\\.[ \\t]*jar\\b"
+          "pattern": "\\bt[ \\t]*arget[ \\t]*/[ \\t\\r\\n]*java-maven-app[ \\t]*-[ \\t\\r\\n]*[0-9][0-9a-z_.@©®-]*[ \\t]*\\.[ \\t]*jar(?![ \\t]*\\.[ \\t]*original\\b|[\\w.])"
         },
         {
           "label": "Maven BUILD SUCCESS",
@@ -441,11 +441,11 @@
         },
         {
           "label": "ENVIRONMENT set to 1.1.0",
-          "pattern": "^[ \\t|]*ENVIRONMENT(?![A-Za-z0-9_])[ \\t]*:?[ \\t]*(?:\\n[ \\t|]*)?(?:Version[ \\t]+to[ \\t]+display[^\\n]*\\n[ \\t|]*)?1[ \\t]*\\.[ \\t]*1[ \\t]*\\.[ \\t]*0[ \\t]*(?:[vV▼⌄∨▾>][ \\t]*)?[| \\t]*$"
+          "pattern": "^[ \\t|©®@✓√>()[\\]{}<:!%*_=+¥¤»—~-]*(?:(?:Configure|Pipeline[ \\t]+Syntax|Stages|Builds?|Status|Changes|Workspace|Full[ \\t]+Stage[ \\t]+View|Delete[ \\t]+Pipeline|Console[ \\t]+Output)[ \\t]+)?ENVIRONMENT(?![A-Za-z0-9_/]|[ \\t]+to[ \\t]+display\\b)[ \\t]*:?(?:[ \\t]+1[ \\t]*\\.[ \\t]*1[ \\t]*\\.[ \\t]*(?:0|[oO@©®Øø])(?=$|[ \\t|>vV▼⌄∨▾])(?![ \\t]*[,.)])|[^\\r\\n]{0,190}\\n(?:(?![ \\t|©®@✓√>()[\\]{}<:!%*_=+¥¤»—~-]*(?:(?:Configure|Pipeline[ \\t]+Syntax|Stages|Builds?|Status|Changes|Workspace|Full[ \\t]+Stage[ \\t]+View|Delete[ \\t]+Pipeline|Console[ \\t]+Output)[ \\t]+)?(?:(?:ENVIRONMENT|VERSION|EXEC_TESTS)(?![A-Za-z0-9_/]|[ \\t]+to[ \\t]+display\\b)|\\d+[ \\t]*\\.[ \\t]*\\d+[ \\t]*\\.[ \\t]*(?:\\d+|[oO@©®])(?=$|[ \\t|>vV▼⌄∨▾])))[^\\r\\n]{0,200}\\n){0,6}[ \\t|©®@✓√>()[\\]{}<:!%*_=+¥¤»—~-]*(?:(?:Configure|Pipeline[ \\t]+Syntax|Stages|Builds?|Status|Changes|Workspace|Full[ \\t]+Stage[ \\t]+View|Delete[ \\t]+Pipeline|Console[ \\t]+Output)[ \\t]+)?1[ \\t]*\\.[ \\t]*1[ \\t]*\\.[ \\t]*(?:0|[oO@©®Øø])(?=$|[ \\t|>vV▼⌄∨▾])(?![ \\t]*[,.)]))"
         },
         {
           "label": "VERSION set to 1.2.0",
-          "pattern": "^[ \\t|]*VERSION(?![A-Za-z0-9_])[ \\t]*:?[ \\t]*(?:\\n[ \\t|]*)?(?:Select[ \\t]+the[ \\t]+deployment[ \\t]+version[^\\n]*\\n[ \\t|]*)?1[ \\t]*\\.[ \\t]*2[ \\t]*\\.[ \\t]*0[ \\t]*(?:[vV▼⌄∨▾>][ \\t]*)?[| \\t]*$"
+          "pattern": "^[ \\t|©®@✓√>()[\\]{}<:!%*_=+¥¤»—~-]*(?:(?:Configure|Pipeline[ \\t]+Syntax|Stages|Builds?|Status|Changes|Workspace|Full[ \\t]+Stage[ \\t]+View|Delete[ \\t]+Pipeline|Console[ \\t]+Output)[ \\t]+)?VERSION(?![A-Za-z0-9_/]|[ \\t]+to[ \\t]+display\\b)[ \\t]*:?(?:[ \\t]+1[ \\t]*\\.[ \\t]*2[ \\t]*\\.[ \\t]*(?:0|[oO@©®Øø])(?=$|[ \\t|>vV▼⌄∨▾])(?![ \\t]*[,.)])|[^\\r\\n]{0,190}\\n(?:(?![ \\t|©®@✓√>()[\\]{}<:!%*_=+¥¤»—~-]*(?:(?:Configure|Pipeline[ \\t]+Syntax|Stages|Builds?|Status|Changes|Workspace|Full[ \\t]+Stage[ \\t]+View|Delete[ \\t]+Pipeline|Console[ \\t]+Output)[ \\t]+)?(?:(?:ENVIRONMENT|VERSION|EXEC_TESTS)(?![A-Za-z0-9_/]|[ \\t]+to[ \\t]+display\\b)|\\d+[ \\t]*\\.[ \\t]*\\d+[ \\t]*\\.[ \\t]*(?:\\d+|[oO@©®])(?=$|[ \\t|>vV▼⌄∨▾])))[^\\r\\n]{0,200}\\n){0,6}[ \\t|©®@✓√>()[\\]{}<:!%*_=+¥¤»—~-]*(?:(?:Configure|Pipeline[ \\t]+Syntax|Stages|Builds?|Status|Changes|Workspace|Full[ \\t]+Stage[ \\t]+View|Delete[ \\t]+Pipeline|Console[ \\t]+Output)[ \\t]+)?1[ \\t]*\\.[ \\t]*2[ \\t]*\\.[ \\t]*(?:0|[oO@©®Øø])(?=$|[ \\t|>vV▼⌄∨▾])(?![ \\t]*[,.)]))"
         },
         {
           "label": "EXEC_TESTS checkbox label",
@@ -460,15 +460,15 @@
       "required": [
         {
           "label": "Test stage printed its application message",
-          "pattern": "^[ \\t|]*testing[ \\t]+the[ \\t]+application\\b"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?testing[ \\t]+the[ \\t]+application\\b"
         },
         {
           "label": "Deploy printed version 1.2.0",
-          "pattern": "^[ \\t|]*Deploying[ \\t]+version[ \\t]+1[ \\t]*\\.[ \\t]*2[ \\t]*\\.[ \\t]*0(?=[ \\t|]*$)"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Deploying[ \\t]+version[ \\t]+1[ \\t]*\\.[ \\t]*2[ \\t]*\\.[ \\t]*(?:0|[oO@©®Øø])(?![\\w-]|\\.[ \\t]*\\d)"
         },
         {
           "label": "Deploy printed Target: 1.1.0",
-          "pattern": "^[ \\t|]*Target[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*1[ \\t]*\\.[ \\t]*0[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Target[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?1[ \\t]*\\.[ \\t]*1[ \\t]*\\.[ \\t]*(?:0|[oO@©®Øø])(?![\\w-]|\\.[ \\t]*\\d)"
         }
       ],
       "forbidden": [
@@ -484,21 +484,21 @@
       "required": [
         {
           "label": "Test stage skipped by its when condition",
-          "pattern": "\\b(?:Stage[ \\t]+)?[\"']?Test[\"']?[ \\t]+(?:was[ \\t]+)?skipped[ \\t]+(?:due[ \\t]+to|because[ \\t]+of)[ \\t]+(?:the[ \\t]+)?when[ \\t]+conditional\\b"
+          "pattern": "\\b(?:Stage[ \\t]+)?[\"']?Test[\"']?(?:[ \\t]+|\\n[ \\t]*)(?:was[ \\t]+)?skipped[ \\t]+(?:due[ \\t]+to|because[ \\t]+of)[ \\t]+(?:the[ \\t]+)?when[ \\t]+conditional\\b"
         },
         {
           "label": "Deploy printed version 1.2.0",
-          "pattern": "^[ \\t|]*Deploying[ \\t]+version[ \\t]+1[ \\t]*\\.[ \\t]*2[ \\t]*\\.[ \\t]*0(?=[ \\t|]*$)"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Deploying[ \\t]+version[ \\t]+1[ \\t]*\\.[ \\t]*2[ \\t]*\\.[ \\t]*(?:0|[oO@©®Øø])(?![\\w-]|\\.[ \\t]*\\d)"
         },
         {
           "label": "Deploy printed Target: 1.1.0",
-          "pattern": "^[ \\t|]*Target[ \\t]*:[ \\t]*1[ \\t]*\\.[ \\t]*1[ \\t]*\\.[ \\t]*0[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Target[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?1[ \\t]*\\.[ \\t]*1[ \\t]*\\.[ \\t]*(?:0|[oO@©®Øø])(?![\\w-]|\\.[ \\t]*\\d)"
         }
       ],
       "forbidden": [
         {
           "label": "Test stage printed its application message",
-          "pattern": "^[ \\t|]*testing[ \\t]+the[ \\t]+application\\b"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?testing[ \\t]+the[ \\t]+application\\b"
         }
       ]
     },
@@ -508,23 +508,23 @@
       "required": [
         {
           "label": "buildApp printed App 1.1.0",
-          "pattern": "^[ \\t|]*App[ \\t]+1[ \\t]*\\.[ \\t]*1[ \\t]*\\.[ \\t]*0[ \\t]*(?:\\.[ \\t]*){0,4}[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?App[ \\t]+1[ \\t]*\\.[ \\t]*1[ \\t]*\\.[ \\t]*(?:0|[oO@©®Øø])(?![\\w-]|\\.[ \\t]*\\d)"
         },
         {
           "label": "Build stage printed its application message",
-          "pattern": "^[ \\t|]*building[ \\t]+the[ \\t]+application\\b"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?building[ \\t]+the[ \\t]+application\\b"
         },
         {
           "label": "Test stage printed its application message",
-          "pattern": "^[ \\t|]*testing[ \\t]+the[ \\t]+application\\b"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?testing[ \\t]+the[ \\t]+application\\b"
         },
         {
           "label": "Deploy printed version 1.2.0",
-          "pattern": "^[ \\t|]*Deploying[ \\t]+version[ \\t]+1[ \\t]*\\.[ \\t]*2[ \\t]*\\.[ \\t]*0(?=[ \\t|]*$)"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Deploying[ \\t]+version[ \\t]+1[ \\t]*\\.[ \\t]*2[ \\t]*\\.[ \\t]*(?:0|[oO@©®Øø])(?![\\w-]|\\.[ \\t]*\\d)"
         },
         {
           "label": "Successful Jenkins result",
-          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*SUCCESS\\b[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Finished[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?[\"']?[ \\t]*SUCCESS\\b"
         }
       ],
       "forbidden": [
@@ -534,7 +534,7 @@
         },
         {
           "label": "Failed Jenkins result",
-          "pattern": "^[ \\t|]*Finished[ \\t]*:[ \\t]*FAILURE\\b[ \\t|]*$"
+          "pattern": "^[ \\t|]*(?:\\[Pipeline\\][ \\t]*[{}][ \\t]*)?Finished[ \\t]*:[ \\t]*(?:\\n[ \\t|]*)?[\"']?[ \\t]*FAILURE\\b"
         }
       ]
     }
