@@ -22,7 +22,10 @@ checkbox state, the grader awards provisional credit and flags the specific
 item in the existing image audit. Keep **Manual review** enabled to confirm
 those states before publishing. The grader also checks the shape of a
 slashed zero when OCR reads it as 6, 8, or 9 in a required console version.
-Such a recovery earns provisional credit for the reviewer to verify.
+Such a recovery earns provisional credit for the reviewer to verify. When the
+required evidence is otherwise present, a focused pass can reread a small
+terminal next to the browser. It requires the exact registered username and
+Ubuntu shell prompt. All existing review rules still apply.
 OCR audit text is redacted when it appears to contain a visible credential.
 The original evidence images are unchanged.
 

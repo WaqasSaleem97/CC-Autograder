@@ -8,6 +8,7 @@ import unicodedata
 LAB_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(LAB_DIR.parent))
 import evidence_grader as grader  # noqa: E402
+from prompt_ocr import recover_prompt  # noqa: E402
 from version_ocr import RECOVERY_NOTE, recover_console_versions  # noqa: E402
 
 
@@ -148,6 +149,17 @@ def credential_visible(text: str) -> bool:
     )
 
 
+def retry_terminal_prompt(image: Path, check: dict, text: str, username: str, problems: list[str]):
+    # This pass can confirm student identity only. Any other evidence problem
+    # must still be judged by the original criteria.
+    if problems != [grader.MISSING_PROMPT]:
+        return problems, ""
+    prompt = recover_prompt(image, username)
+    if not prompt:
+        return problems, ""
+    return evaluate(check, text + "\n" + prompt, username)
+
+
 def enhance_console_ocr(image: Path, stem: str, text: str) -> str:
     return text + recover_console_versions(image, stem, normalize_ocr(text))
 
@@ -156,6 +168,7 @@ if __name__ == "__main__":
     sys.exit(grader.main(
         rubric_path=LAB_DIR / "criteria.json",
         evaluate=evaluate,
+        retry_evidence=retry_terminal_prompt,
         read_ocr=partial(
             grader.run_ocr, needs_redaction=credential_visible, enhance_text=enhance_console_ocr,
         ),

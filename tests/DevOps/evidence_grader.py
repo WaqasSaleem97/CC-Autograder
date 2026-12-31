@@ -31,6 +31,7 @@ from resolve_screenshots import filename_key, resolve  # noqa: E402
 # Pillow also raises SyntaxError during verify() for damaged image chunks,
 # even when the file was recognized and opened as an image.
 INVALID_IMAGE_ERRORS = (OSError, SyntaxError, ValueError, Image.DecompressionBombError)
+MISSING_PROMPT = "registered GitHub username@ubuntu prompt not detected"
 
 
 def load_rubric(path: Path) -> dict:
@@ -86,7 +87,7 @@ def evidence_problems(check: dict, text: str, username: str) -> list[str]:
         return ["unreadable OCR"]
     problems = []
     if not prompt_matches(username, text):
-        problems.append("registered GitHub username@ubuntu prompt not detected")
+        problems.append(MISSING_PROMPT)
     for requirement in check["required"]:
         if not re.search(requirement["pattern"], text, re.IGNORECASE | re.MULTILINE):
             problems.append(requirement["label"] + " not detected")
@@ -241,7 +242,7 @@ def pdf_problem(path: Path, submission: Path) -> str:
 
 
 def grade(submission: Path, total: Decimal, username: str, rubric: dict,
-          *, evaluate=None, read_ocr=None) -> dict:
+          *, evaluate=None, read_ocr=None, retry_evidence=None) -> dict:
     if not submission.is_dir():
         return {"score": 0, "feedback": "Required submission directory is missing"}
     submission = submission.resolve()
@@ -302,7 +303,10 @@ def grade(submission: Path, total: Decimal, username: str, rubric: dict,
                 elif evaluate is None:
                     problems = evidence_problems(check, pending[name].result(), username)
                 else:
-                    problems, visual_review = evaluate(check, pending[name].result(), username)
+                    text = pending[name].result()
+                    problems, visual_review = evaluate(check, text, username)
+                    if problems and retry_evidence is not None:
+                        problems, visual_review = retry_evidence(Path(files[name]), check, text, username, problems)
                 accepted = not problems
                 if accepted:
                     passed += 1
@@ -344,7 +348,7 @@ def grade(submission: Path, total: Decimal, username: str, rubric: dict,
     }
 
 
-def main(*, rubric_path: Path | None = None, evaluate=None, read_ocr=None) -> int:
+def main(*, rubric_path: Path | None = None, evaluate=None, read_ocr=None, retry_evidence=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     if rubric_path is None:
         parser.add_argument("rubric", type=Path)
@@ -362,7 +366,10 @@ def main(*, rubric_path: Path | None = None, evaluate=None, read_ocr=None) -> in
         rubric = load_rubric(rubric_path if rubric_path is not None else args.rubric)
         provided = args.github_username or os.environ.get("STUDENT_GITHUB_USERNAME", "")
         username = normalize_username(provided) if provided else detect_username(args.submission)
-        result = grade(args.submission, total, username, rubric, evaluate=evaluate, read_ocr=read_ocr)
+        result = grade(
+            args.submission, total, username, rubric, evaluate=evaluate,
+            read_ocr=read_ocr, retry_evidence=retry_evidence,
+        )
     except Exception as error:
         # Nonzero exit is deliberate: the workflow reports NOT GRADED for an
         # infrastructure/trusted-code error instead of assigning zero marks.

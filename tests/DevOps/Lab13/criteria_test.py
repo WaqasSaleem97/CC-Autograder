@@ -9,6 +9,7 @@ from unittest.mock import patch
 from PIL import Image
 
 import grade as lab
+from prompt_ocr import exact_prompt
 import version_ocr
 
 DIR = Path(__file__).resolve().parent
@@ -262,6 +263,35 @@ class Lab13CriteriaTest(unittest.TestCase):
                     else:
                         self.assertEqual(recovered, text)
                         self.assertTrue(problems)
+
+    def test_focused_prompt_requires_exact_username_and_ubuntu(self):
+        self.assertTrue(exact_prompt("STUDENT-NAME@ubuntu:~/DevOps$ pwd", USER))
+        for line in (
+            "other-student@ubuntu:~$",
+            "other-student-name@ubuntu:~$",
+            "student-name@ubuntu-server:~$",
+            "student-name@ubuntu",
+            "student-name@ubuntu: connected",
+        ):
+            with self.subTest(line=line):
+                self.assertEqual(exact_prompt(line, USER), "")
+
+    def test_retry_confirms_only_the_missing_prompt(self):
+        name = "task4_version_console.png"
+        text = FIXTURES["console"][name].replace("student-name@ubuntu", "other-user@other-host")
+        problems, _ = self.evaluate(name, text)
+        self.assertEqual(problems, [lab.grader.MISSING_PROMPT])
+        with patch.object(lab, "recover_prompt", return_value="STUDENT-NAME@ubuntu:~$") as recover:
+            new_problems, review = lab.retry_terminal_prompt(Path("evidence.png"), CHECKS[name], text, USER, problems)
+            self.assertFalse(new_problems)
+            self.assertFalse(review)
+            recover.assert_called_once()
+            recover.reset_mock()
+
+            wrong_version = text.replace("1.3.0", "1.2.0")
+            problems, _ = self.evaluate(name, wrong_version)
+            self.assertTrue(lab.retry_terminal_prompt(Path("evidence.png"), CHECKS[name], wrong_version, USER, problems)[0])
+            recover.assert_not_called()
 
 
 if __name__ == "__main__":
