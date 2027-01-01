@@ -25,7 +25,7 @@ export function parseFeedback(feedback, manualReviewChanges = []) {
     const note = String(change.reviewer_note || "").trim();
     if (!canonical || !note) continue;
     const check = checks.find((entry) => canonicalScreenshotName(entry.name) === canonical);
-    const rejection = { name: filename, status: "Failed", details: `Evidence rejected during manual review. Reviewer note: ${note}` };
+    const rejection = { name: filename, status: "Failed", details: note };
     if (check) Object.assign(check, { status: rejection.status, details: rejection.details });
     else checks.push(rejection);
   }

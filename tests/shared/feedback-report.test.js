@@ -52,15 +52,15 @@ test("finalized rejection reasons reach only the corresponding student's feedbac
   const a = parseFeedback(first.feedback, first.manual_review_changes);
   const b = parseFeedback(second.feedback, second.manual_review_changes);
   assert.equal(a.checks.length, 3);
-  assert.deepEqual(a.checks[0], { name: "first.png", status: "Failed", details: `Evidence rejected during manual review. Reviewer note: ${firstNote}` });
+  assert.deepEqual(a.checks[0], { name: "first.png", status: "Failed", details: firstNote });
   assert.equal(a.checks[1].status, "Passed");
   assert.doesNotMatch(JSON.stringify(a), /Private acceptance note|different task/);
-  assert.equal(b.checks[0].details, `Evidence rejected during manual review. Reviewer note: ${secondNote}`);
+  assert.equal(b.checks[0].details, secondNote);
   assert.equal(b.checks[1].details, "Failed after manual review.");
   assert.doesNotMatch(JSON.stringify(b), /build is odd/);
 });
 
 test("a rejected criterion with a note is included even if its filename is absent from the automatic feedback", () => {
   const report = parseFeedback("Passed 1/1 checks. report.pdf: passed", [{ expected_filename: "extra.png", decision: "invalid", reviewer_note: "Wrong task." }]);
-  assert.deepEqual(report.checks.at(-1), { name: "extra.png", status: "Failed", details: "Evidence rejected during manual review. Reviewer note: Wrong task." });
+  assert.deepEqual(report.checks.at(-1), { name: "extra.png", status: "Failed", details: "Wrong task." });
 });
