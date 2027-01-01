@@ -139,7 +139,7 @@ function buildMessage({ config: assignment, result, student, recipient, gmailUse
   const registrationNumber = cleanHeader(student.registration_number || result.registration_number || "Student");
   const fullName = cleanHeader([student.first_name, student.last_name].map((value) => String(value || "").trim()).filter(Boolean).join(" "));
   const displayName = fullName || registrationNumber;
-  const report = result.status === "graded" ? parseFeedback(result.feedback) : {
+  const report = result.status === "graded" ? parseFeedback(result.feedback, result.manual_review_changes) : {
     summary: "Grading did not complete. Existing marks were not changed.",
     checks: [{ name: "Grading process", status: "Not graded", details: result.feedback || "Please contact your instructor." }]
   };
@@ -169,7 +169,7 @@ function buildMessage({ config: assignment, result, student, recipient, gmailUse
     return `<tr>
       <td style="padding:10px;border:1px solid #d0d7de;font-family:Arial,sans-serif;word-break:break-word;">${escapeHtml(check.name)}</td>
       <td style="padding:10px;border:1px solid #d0d7de;font-family:Arial,sans-serif;font-weight:700;color:${colors.text};background:${colors.background};">${escapeHtml(check.status)}</td>
-      <td style="padding:10px;border:1px solid #d0d7de;font-family:Arial,sans-serif;">${escapeHtml(check.details)}</td>
+      <td style="padding:10px;border:1px solid #d0d7de;font-family:Arial,sans-serif;white-space:pre-wrap;">${escapeHtml(check.details)}</td>
     </tr>`;
   }).join("\n");
 

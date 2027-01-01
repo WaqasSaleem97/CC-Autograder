@@ -1,4 +1,6 @@
-export function parseFeedback(feedback) {
+import { canonicalScreenshotName } from "./screenshot-normalization.js";
+
+export function parseFeedback(feedback, manualReviewChanges = []) {
   const value = String(feedback || "").trim();
   const summaryMatch = value.match(/^((?:Passed\s+\d+\/\d+[^.]*|Final score\s+[0-9.]+\/[0-9.]+\s+after manual review)\.)\s*(.*)$/s);
   const summary = summaryMatch ? summaryMatch[1] : "Detailed grading feedback is shown below.";
@@ -14,6 +16,19 @@ export function parseFeedback(feedback) {
     if (/^missing\s*\(0\)$/i.test(message)) return { name, status: "Missing", details: "Required file was not found." };
     return { name, status: "Failed", details: sentence(stripZero(message)) };
   });
+  // Reviewer notes are structured per-student data. Keep them out of the
+  // semicolon-delimited automatic feedback so punctuation and line breaks survive.
+  for (const change of Array.isArray(manualReviewChanges) ? manualReviewChanges : []) {
+    if (change.decision !== "invalid") continue;
+    const filename = String(change.expected_filename || "").trim();
+    const canonical = canonicalScreenshotName(filename);
+    const note = String(change.reviewer_note || "").trim();
+    if (!canonical || !note) continue;
+    const check = checks.find((entry) => canonicalScreenshotName(entry.name) === canonical);
+    const rejection = { name: filename, status: "Failed", details: `Evidence rejected during manual review. Reviewer note: ${note}` };
+    if (check) Object.assign(check, { status: rejection.status, details: rejection.details });
+    else checks.push(rejection);
+  }
   return { summary, checks };
 }
 
